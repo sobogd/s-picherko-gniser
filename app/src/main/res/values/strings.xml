@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">С Пичерико Гнизер</string>
+    <string name="status_idle">Нажмите микрофон</string>
+    <string name="status_recording">Записываю…</string>
+    <string name="status_recognizing">Распознаю…</string>
+    <string name="status_done">Готово</string>
+    <string name="mic_start">🎤 Говорить</string>
+    <string name="mic_stop">⏹ Стоп</string>
+    <string name="settings_title">Настройки</string>
+    <string name="address_label">Адрес сервера</string>
+    <string name="port_label">Порт</string>
+    <string name="token_label">Токен (X-API-Key)</string>
+    <string name="model_label">Модель (необязательно)</string>
+    <string name="language_label">Язык (ISO)</string>
+    <string name="save">Сохранить</string>
+    <string name="saved">Сохранено</string>
+    <string name="hint_settings">Токен хранится зашифровано в приложении. Адрес, порт, токен, модель и язык можно изменить. Модель можно оставить пустой — тогда её выбирает сервер.</string>
+    <string name="mic_permission_needed">Нужно разрешение на микрофон — откройте приложение и разрешите</string>
+    <string name="accessibility_description">С Пичерико Гнизер — кнопка поверх экрана для голосового ввода</string>
+    <string name="overlay_enable">Включить кнопку поверх экрана</string>
+    <string name="overlay_disable">Выключить кнопку</string>
+    <string name="overlay_hint">Кнопка прикреплена к правому краю, по центру по высоте. Свайпните влево — кнопка расширится и появится иконка. Отпустите палец — запись начнётся. Свайп обратно вправо — кнопка сожмётся, запись отменится. В режиме записи нажмите «Стоп».</string>
+    <string name="overlay_active">Активна</string>
+</resources>

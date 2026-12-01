@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/overlayRoot"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:gravity="center_vertical|end"
+    android:paddingLeft="7dp"
+    android:paddingRight="7dp">
+
+    <FrameLayout
+        android:id="@+id/overlayVisual"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@drawable/overlay_pill_light"
+        android:elevation="4dp">
+
+        <LinearLayout
+            android:id="@+id/overlayIdle"
+            android:layout_width="match_parent"
+            android:layout_height="60dp"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:paddingLeft="12dp"
+            android:paddingRight="8dp">
+
+            <ImageView
+                android:id="@+id/overlayMicIcon"
+                android:layout_width="7dp"
+                android:layout_height="7dp"
+                android:alpha="0"
+                android:src="@drawable/ic_mic" />
+
+            <TextView
+                android:id="@+id/overlayBarLabel"
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:layout_height="wrap_content"
+                android:layout_marginLeft="10dp"
+                android:text="нажмите для записи"
+                android:textSize="16sp"
+                android:maxLines="1"
+                android:ellipsize="end"
+                android:alpha="0" />
+
+            <ImageView
+                android:id="@+id/overlayCloseButton"
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:padding="10dp"
+                android:alpha="0"
+                android:src="@drawable/ic_close"
+                android:contentDescription="Закрыть" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/overlayActive"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:gravity="center"
+            android:padding="20dp"
+            android:visibility="gone">
+
+            <LinearLayout
+                android:id="@+id/overlayRecordingRow"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center">
+
+                <View
+                    android:id="@+id/overlayDot"
+                    android:layout_width="14dp"
+                    android:layout_height="14dp"
+                    android:background="@drawable/overlay_dot_recording"
+                    android:visibility="gone" />
+
+                <TextView
+                    android:id="@+id/overlayStatus"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginLeft="12dp"
+                    android:text="Записываю…"
+                    android:textSize="17sp"
+                    android:textColor="#FFFFFF"
+                    android:maxLines="3"
+                    android:layout_gravity="center" />
+            </LinearLayout>
+
+            <Button
+                android:id="@+id/overlayActionButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:text="Стоп"
+                android:textSize="15sp"
+                android:textColor="#C53030"
+                android:background="@drawable/overlay_action_btn"
+                android:paddingLeft="22dp"
+                android:paddingRight="22dp"
+                android:paddingTop="9dp"
+                android:paddingBottom="9dp"
+                android:visibility="gone" />
+        </LinearLayout>
+
+    </FrameLayout>
+</FrameLayout>

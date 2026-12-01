@@ -1,0 +1,335 @@
+package dev.sobogd.picherogniser
+
+import android.content.Context
+import android.content.res.Configuration
+import android.graphics.Color
+import android.graphics.PixelFormat
+import android.view.Gravity
+import android.view.LayoutInflater
+import android.view.MotionEvent
+import android.view.View
+import android.view.View.OnTouchListener
+import android.view.WindowManager
+import android.widget.Button
+import android.widget.ImageView
+import android.widget.TextView
+import android.animation.ValueAnimator
+
+class FloatingOverlayButton(
+    private val context: Context,
+    private val onTap: () -> Unit,
+    private val onInsert: () -> Unit = {}
+) {
+    private val windowManager = context.getSystemService(Context.WINDOW_SERVICE) as WindowManager
+    private val params = WindowManager.LayoutParams()
+    private var view: View? = null
+    private var pulseAnimator: ValueAnimator? = null
+    private var swipeStartX = 0f
+    private var swipeBaseProgress = 0f
+    private var swipeProgress = 0f
+    private var expanded = false
+    private var closeTouch = false
+
+    private var state: State = State.IDLE
+
+    enum class State { IDLE, RECORDING, RECOGNIZING, DONE, ERROR }
+
+    init {
+        params.type = WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
+        params.format = PixelFormat.TRANSLUCENT
+        params.flags = WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE
+        params.gravity = Gravity.CENTER_VERTICAL or Gravity.END
+        params.width = WindowManager.LayoutParams.WRAP_CONTENT
+        params.height = WindowManager.LayoutParams.WRAP_CONTENT
+        params.x = 0
+        params.y = 0
+    }
+
+    fun show() {
+        if (view != null) return
+        view = LayoutInflater.from(context).inflate(R.layout.overlay_button, null)
+        view?.findViewById<Button>(R.id.overlayActionButton)?.setOnClickListener {
+            when (state) {
+                State.RECORDING -> onTap()
+                State.DONE -> onInsert()
+                else -> onTap()
+            }
+        }
+        setupSwipeGesture()
+        applyState()
+        try {
+            windowManager.addView(view, params)
+        } catch (_: Exception) {}
+    }
+
+    fun hide() {
+        stopPulse()
+        view?.let {
+            try {
+                windowManager.removeView(it)
+            } catch (_: Exception) {}
+        }
+        view = null
+    }
+
+    fun setIdle() {
+        stopPulse()
+        state = State.IDLE
+        expanded = false
+        resetSwipe()
+        applyStateAndUpdateLayout()
+    }
+
+    fun setRecording() {
+        state = State.RECORDING
+        applyStateAndUpdateLayout()
+        statusText().text = "Записываю…"
+        startPulse()
+    }
+
+    fun setRecognizing(status: String) {
+        stopPulse()
+        state = State.RECOGNIZING
+        applyStateAndUpdateLayout()
+        statusText().text = status
+    }
+
+    fun setDone(text: String) {
+        stopPulse()
+        state = State.DONE
+        applyStateAndUpdateLayout()
+        statusText().text = text
+    }
+
+    fun setError(message: String) {
+        stopPulse()
+        state = State.ERROR
+        applyStateAndUpdateLayout()
+        statusText().text = message
+    }
+
+    fun currentState(): State = state
+
+    private fun isNightMode(): Boolean {
+        val night = context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK
+        return night == Configuration.UI_MODE_NIGHT_YES
+    }
+
+    private fun applyStateAndUpdateLayout() {
+        applyState()
+        view?.let {
+            try {
+                windowManager.updateViewLayout(it, params)
+            } catch (_: Exception) {}
+        }
+    }
+
+    private fun applyState() {
+        val root = view ?: return
+        val visual = root.findViewById<View>(R.id.overlayVisual)
+        val idle = root.findViewById<View>(R.id.overlayIdle)
+        val active = root.findViewById<View>(R.id.overlayActive)
+        val dot = root.findViewById<View>(R.id.overlayDot)
+        val actionButton = root.findViewById<Button>(R.id.overlayActionButton)
+        val micIcon = root.findViewById<ImageView>(R.id.overlayMicIcon)
+        val barLabel = root.findViewById<TextView>(R.id.overlayBarLabel)
+        val closeButton = root.findViewById<ImageView>(R.id.overlayCloseButton)
+
+        idle.visibility = View.GONE
+        active.visibility = View.VISIBLE
+
+        when (state) {
+            State.IDLE -> {
+                idle.visibility = View.VISIBLE
+                active.visibility = View.GONE
+                dot.visibility = View.GONE
+                actionButton.visibility = View.GONE
+                params.width = if (expanded) screenWidth() else collapsedWidth()
+                val pad = if (expanded) 0 else dpToPx(7f).toInt()
+                root.setPadding(pad, 0, pad, 0)
+                visual.setBackgroundResource(
+                    if (isNightMode()) R.drawable.overlay_pill_dark
+                    else R.drawable.overlay_pill_light
+                )
+                val accent = if (isNightMode()) Color.WHITE else Color.rgb(43, 108, 176)
+                micIcon.setColorFilter(accent)
+                barLabel.setTextColor(accent)
+                closeButton.setColorFilter(accent)
+            }
+            State.RECORDING -> {
+                params.width = WindowManager.LayoutParams.WRAP_CONTENT
+                root.setPadding(0, 0, 0, 0)
+                visual.setBackgroundResource(R.drawable.overlay_button_active_bg_recording)
+                dot.visibility = View.VISIBLE
+                actionButton.visibility = View.VISIBLE
+                actionButton.text = "Стоп"
+                actionButton.setTextColor(Color.rgb(197, 48, 48))
+            }
+            State.RECOGNIZING -> {
+                params.width = WindowManager.LayoutParams.WRAP_CONTENT
+                root.setPadding(0, 0, 0, 0)
+                visual.setBackgroundResource(R.drawable.overlay_button_active_bg)
+                dot.visibility = View.GONE
+                actionButton.visibility = View.GONE
+            }
+            State.DONE -> {
+                params.width = WindowManager.LayoutParams.WRAP_CONTENT
+                root.setPadding(0, 0, 0, 0)
+                visual.setBackgroundResource(R.drawable.overlay_button_active_bg_done)
+                dot.visibility = View.GONE
+                actionButton.visibility = View.VISIBLE
+                actionButton.text = "Вставить"
+                actionButton.setTextColor(Color.rgb(47, 133, 90))
+            }
+            State.ERROR -> {
+                params.width = WindowManager.LayoutParams.WRAP_CONTENT
+                root.setPadding(0, 0, 0, 0)
+                visual.setBackgroundResource(R.drawable.overlay_button_active_bg_error)
+                dot.visibility = View.GONE
+                actionButton.visibility = View.GONE
+            }
+        }
+    }
+
+    private fun statusText(): TextView {
+        return view?.findViewById(R.id.overlayStatus) ?: TextView(context)
+    }
+
+    private fun startPulse() {
+        stopPulse()
+        val dot = view?.findViewById<View>(R.id.overlayDot) ?: return
+        dot.alpha = 1f
+        pulseAnimator = ValueAnimator.ofFloat(1f, 0.3f).apply {
+            duration = 600
+            repeatCount = ValueAnimator.INFINITE
+            repeatMode = ValueAnimator.REVERSE
+            addUpdateListener { animation ->
+                dot.alpha = animation.animatedValue as Float
+            }
+            start()
+        }
+    }
+
+    private fun stopPulse() {
+        pulseAnimator?.cancel()
+        pulseAnimator = null
+        view?.findViewById<View>(R.id.overlayDot)?.alpha = 1f
+    }
+
+    private fun inButtonBounds(event: MotionEvent, button: View?): Boolean {
+        if (button == null || button.visibility != View.VISIBLE) return false
+        val loc = IntArray(2)
+        button.getLocationOnScreen(loc)
+        val x = event.rawX.toInt()
+        val y = event.rawY.toInt()
+        return x >= loc[0] && x < loc[0] + button.width && y >= loc[1] && y < loc[1] + button.height
+    }
+
+    private fun dpToPx(dp: Float): Float = dp * context.resources.displayMetrics.density
+
+    private fun screenWidth(): Int = context.resources.displayMetrics.widthPixels
+
+    private fun collapsedWidth(): Int = dpToPx(24f).toInt()
+
+    private fun setupSwipeGesture() {
+        val actionButton = view?.findViewById<Button>(R.id.overlayActionButton)
+        val closeButton = view?.findViewById<ImageView>(R.id.overlayCloseButton)
+        view?.setOnTouchListener(object : OnTouchListener {
+            override fun onTouch(v: View?, event: MotionEvent?): Boolean {
+                event ?: return false
+                if (event.action == MotionEvent.ACTION_DOWN && inButtonBounds(event, actionButton)) return false
+                if (state != State.IDLE) {
+                    if (event.action == MotionEvent.ACTION_UP) onTap()
+                    return true
+                }
+                when (event.action) {
+                    MotionEvent.ACTION_DOWN -> {
+                        if (expanded && inButtonBounds(event, closeButton)) {
+                            closeTouch = true
+                            return true
+                        }
+                        closeTouch = false
+                        swipeStartX = event.rawX
+                        swipeBaseProgress = swipeProgress
+                        return true
+                    }
+                    MotionEvent.ACTION_MOVE -> {
+                        if (closeTouch) return true
+                        val dx = swipeStartX - event.rawX
+                        setSwipeProgress((swipeBaseProgress + dx / dpToPx(60f)).coerceIn(0f, 1f))
+                        return true
+                    }
+                    MotionEvent.ACTION_UP -> {
+                        if (closeTouch) {
+                            closeTouch = false
+                            resetSwipe()
+                            expanded = false
+                            return true
+                        }
+                        val dx = swipeStartX - event.rawX
+                        if (expanded && kotlin.math.abs(dx) < dpToPx(8f)) {
+                            expanded = false
+                            onTap()
+                            return true
+                        }
+                        if (swipeProgress > 0.35f) {
+                            setSwipeProgress(1f)
+                            expanded = true
+                        } else {
+                            resetSwipe()
+                            expanded = false
+                        }
+                        return true
+                    }
+                    MotionEvent.ACTION_CANCEL -> {
+                        closeTouch = false
+                        resetSwipe()
+                        expanded = false
+                        return true
+                    }
+                }
+                return false
+            }
+        })
+    }
+
+    private fun setSwipeProgress(progress: Float) {
+        swipeProgress = progress
+        val root = view ?: return
+        val icon = root.findViewById<ImageView>(R.id.overlayMicIcon) ?: return
+        val targetWidth = (collapsedWidth() + (screenWidth() - collapsedWidth()) * progress).toInt()
+        val targetPadding = dpToPx(7f * (1f - progress)).toInt()
+        params.width = targetWidth
+        root.setPadding(targetPadding, 0, targetPadding, 0)
+        val targetIconSize = dpToPx(7f + 17f * progress).toInt()
+        icon.alpha = progress
+        icon.layoutParams?.let {
+            it.width = targetIconSize
+            it.height = targetIconSize
+        }
+        root.findViewById<View>(R.id.overlayBarLabel)?.alpha = progress
+        root.findViewById<View>(R.id.overlayCloseButton)?.alpha = progress
+        try {
+            windowManager.updateViewLayout(root, params)
+        } catch (_: Exception) {}
+    }
+
+    private fun resetSwipe() {
+        swipeProgress = 0f
+        val root = view ?: return
+        params.width = collapsedWidth()
+        root.setPadding(dpToPx(7f).toInt(), 0, dpToPx(7f).toInt(), 0)
+        val icon = root.findViewById<ImageView>(R.id.overlayMicIcon) ?: return
+        val targetIconSize = dpToPx(7f).toInt()
+        icon.alpha = 0f
+        icon.layoutParams?.let {
+            it.width = targetIconSize
+            it.height = targetIconSize
+        }
+        root.findViewById<View>(R.id.overlayBarLabel)?.alpha = 0f
+        root.findViewById<View>(R.id.overlayCloseButton)?.alpha = 0f
+        try {
+            windowManager.updateViewLayout(root, params)
+        } catch (_: Exception) {}
+    }
+}
