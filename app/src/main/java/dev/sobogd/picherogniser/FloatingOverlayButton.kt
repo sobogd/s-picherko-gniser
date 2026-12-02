@@ -153,7 +153,7 @@ class FloatingOverlayButton(
                 actionButton.visibility = View.GONE
                 improveButton.visibility = View.GONE
                 params.width = if (expanded) screenWidth() else touchWidth()
-                root.setPadding(if (expanded) 0 else collapsedWidth(), 0, 0, 0)
+                root.setPadding(if (expanded) 0 else touchWidth() - collapsedWidth(), 0, 0, 0)
                 applyPillBackground(expanded)
                 val accent = if (isNightMode()) Color.WHITE else Color.rgb(43, 108, 176)
                 micIcon.setColorFilter(accent)
@@ -252,7 +252,7 @@ class FloatingOverlayButton(
 
     private fun collapsedWidth(): Int = dpToPx(6f).toInt()
 
-    private fun touchWidth(): Int = collapsedWidth() * 2
+    private fun touchWidth(): Int = dpToPx(32f).toInt()
 
     private fun setupSwipeGesture() {
         val actionButton = view?.findViewById<Button>(R.id.overlayActionButton)
@@ -326,7 +326,7 @@ class FloatingOverlayButton(
         val base = touchWidth()
         val targetWidth = (base + (screenWidth() - base) * progress).toInt()
         params.width = targetWidth
-        root.setPadding((collapsedWidth() * (1f - progress)).toInt(), 0, 0, 0)
+        root.setPadding(((touchWidth() - collapsedWidth()) * (1f - progress)).toInt(), 0, 0, 0)
         val targetIconSize = dpToPx(7f + 17f * progress).toInt()
         icon.alpha = progress
         icon.layoutParams?.let {
@@ -345,7 +345,7 @@ class FloatingOverlayButton(
         swipeProgress = 0f
         val root = view ?: return
         params.width = touchWidth()
-        root.setPadding(collapsedWidth(), 0, 0, 0)
+        root.setPadding(touchWidth() - collapsedWidth(), 0, 0, 0)
         val icon = root.findViewById<ImageView>(R.id.overlayMicIcon) ?: return
         val targetIconSize = dpToPx(7f).toInt()
         icon.alpha = 0f
