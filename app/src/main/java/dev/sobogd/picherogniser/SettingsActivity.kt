@@ -8,6 +8,7 @@ import android.os.Handler
 import android.os.Looper
 import android.provider.Settings
 import android.widget.Button
+import android.widget.CheckBox
 import android.widget.EditText
 import android.widget.TextView
 import android.content.Intent
@@ -20,6 +21,12 @@ class SettingsActivity : Activity() {
     private lateinit var tokenField: EditText
     private lateinit var modelField: EditText
     private lateinit var languageField: EditText
+    private lateinit var directModeCheck: CheckBox
+    private lateinit var llmAddressField: EditText
+    private lateinit var llmPortField: EditText
+    private lateinit var llmTokenField: EditText
+    private lateinit var llmModelField: EditText
+    private lateinit var llmPromptField: EditText
     private lateinit var savedLabel: TextView
     private lateinit var overlayButton: Button
     private lateinit var overlayLabel: TextView
@@ -34,6 +41,12 @@ class SettingsActivity : Activity() {
         tokenField = findViewById(R.id.tokenField)
         modelField = findViewById(R.id.modelField)
         languageField = findViewById(R.id.languageField)
+        directModeCheck = findViewById(R.id.directModeCheck)
+        llmAddressField = findViewById(R.id.llmAddressField)
+        llmPortField = findViewById(R.id.llmPortField)
+        llmTokenField = findViewById(R.id.llmTokenField)
+        llmModelField = findViewById(R.id.llmModelField)
+        llmPromptField = findViewById(R.id.llmPromptField)
         savedLabel = findViewById(R.id.savedLabel)
 
         addressField.setText(AppPrefs.host(this))
@@ -41,6 +54,12 @@ class SettingsActivity : Activity() {
         tokenField.setText(AppPrefs.token(this))
         modelField.setText(AppPrefs.model(this))
         languageField.setText(AppPrefs.language(this))
+        directModeCheck.isChecked = AppPrefs.sttDirect(this)
+        llmAddressField.setText(AppPrefs.llmHost(this))
+        llmPortField.setText(if (AppPrefs.llmPort(this) > 0) AppPrefs.llmPort(this).toString() else "")
+        llmTokenField.setText(AppPrefs.llmToken(this))
+        llmModelField.setText(AppPrefs.llmModel(this))
+        llmPromptField.setText(AppPrefs.llmPrompt(this))
 
         findViewById<Button>(R.id.saveButton).setOnClickListener { save() }
 
@@ -87,6 +106,38 @@ class SettingsActivity : Activity() {
         AppPrefs.setToken(this, tokenField.text.toString())
         AppPrefs.setModel(this, modelField.text.toString())
         AppPrefs.setLanguage(this, languageField.text.toString())
+        AppPrefs.setSttDirect(this, directModeCheck.isChecked)
+
+        var llmHost = llmAddressField.text.toString().trim()
+        if (llmHost.contains("://")) llmHost = llmHost.substringAfter("://")
+        llmHost = llmHost.substringBefore("/").trim()
+
+        var llmEmbeddedPort: Int? = null
+        if (llmHost.contains(":") && llmHost.count { it == ':' } == 1) {
+            val i = llmHost.lastIndexOf(':')
+            val p = llmHost.substring(i + 1).toIntOrNull()
+            if (p != null && p in 1..65535) {
+                llmEmbeddedPort = p
+                llmHost = llmHost.substring(0, i).trim()
+            } else if (llmHost.substring(i + 1).isNotBlank()) {
+                showError("Неверный порт LLM (1–65535)")
+                return
+            }
+        }
+
+        val llmPortText = llmPortField.text.toString().trim()
+        val llmPort = llmEmbeddedPort ?: (if (llmPortText.isEmpty()) 0 else llmPortText.toIntOrNull())
+        if (llmPort == null || llmPort !in 0..65535) {
+            showError("Неверный порт LLM (1–65535)")
+            return
+        }
+        llmPortField.setText(llmPort.toString())
+
+        AppPrefs.setLlmHost(this, llmHost)
+        AppPrefs.setLlmPort(this, llmPort)
+        AppPrefs.setLlmToken(this, llmTokenField.text.toString())
+        AppPrefs.setLlmModel(this, llmModelField.text.toString())
+        AppPrefs.setLlmPrompt(this, llmPromptField.text.toString())
         showSaved()
     }
 

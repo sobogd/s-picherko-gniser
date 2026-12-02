@@ -18,7 +18,8 @@ import android.animation.ValueAnimator
 class FloatingOverlayButton(
     private val context: Context,
     private val onTap: () -> Unit,
-    private val onInsert: () -> Unit = {}
+    private val onInsert: () -> Unit = {},
+    private val onImprove: () -> Unit = {}
 ) {
     private val windowManager = context.getSystemService(Context.WINDOW_SERVICE) as WindowManager
     private val params = WindowManager.LayoutParams()
@@ -29,6 +30,7 @@ class FloatingOverlayButton(
     private var swipeProgress = 0f
     private var expanded = false
     private var closeTouch = false
+    private var canImprove = false
 
     private var state: State = State.IDLE
 
@@ -54,6 +56,9 @@ class FloatingOverlayButton(
                 State.DONE -> onInsert()
                 else -> onTap()
             }
+        }
+        view?.findViewById<Button>(R.id.overlayImproveButton)?.setOnClickListener {
+            if (state == State.DONE) onImprove()
         }
         setupSwipeGesture()
         applyState()
@@ -94,9 +99,10 @@ class FloatingOverlayButton(
         statusText().text = status
     }
 
-    fun setDone(text: String) {
+    fun setDone(text: String, canImprove: Boolean = false) {
         stopPulse()
         state = State.DONE
+        this.canImprove = canImprove
         applyStateAndUpdateLayout()
         statusText().text = text
     }
@@ -131,6 +137,7 @@ class FloatingOverlayButton(
         val active = root.findViewById<View>(R.id.overlayActive)
         val dot = root.findViewById<View>(R.id.overlayDot)
         val actionButton = root.findViewById<Button>(R.id.overlayActionButton)
+        val improveButton = root.findViewById<Button>(R.id.overlayImproveButton)
         val micIcon = root.findViewById<ImageView>(R.id.overlayMicIcon)
         val barLabel = root.findViewById<TextView>(R.id.overlayBarLabel)
         val closeButton = root.findViewById<ImageView>(R.id.overlayCloseButton)
@@ -144,13 +151,10 @@ class FloatingOverlayButton(
                 active.visibility = View.GONE
                 dot.visibility = View.GONE
                 actionButton.visibility = View.GONE
-                params.width = if (expanded) screenWidth() else collapsedWidth()
-                val pad = if (expanded) 0 else dpToPx(7f).toInt()
-                root.setPadding(pad, 0, pad, 0)
-                visual.setBackgroundResource(
-                    if (isNightMode()) R.drawable.overlay_pill_dark
-                    else R.drawable.overlay_pill_light
-                )
+                improveButton.visibility = View.GONE
+                params.width = if (expanded) screenWidth() else touchWidth()
+                root.setPadding(if (expanded) 0 else collapsedWidth(), 0, 0, 0)
+                applyPillBackground(expanded)
                 val accent = if (isNightMode()) Color.WHITE else Color.rgb(43, 108, 176)
                 micIcon.setColorFilter(accent)
                 barLabel.setTextColor(accent)
@@ -164,6 +168,7 @@ class FloatingOverlayButton(
                 actionButton.visibility = View.VISIBLE
                 actionButton.text = "Стоп"
                 actionButton.setTextColor(Color.rgb(197, 48, 48))
+                improveButton.visibility = View.GONE
             }
             State.RECOGNIZING -> {
                 params.width = WindowManager.LayoutParams.WRAP_CONTENT
@@ -171,6 +176,7 @@ class FloatingOverlayButton(
                 visual.setBackgroundResource(R.drawable.overlay_button_active_bg)
                 dot.visibility = View.GONE
                 actionButton.visibility = View.GONE
+                improveButton.visibility = View.GONE
             }
             State.DONE -> {
                 params.width = WindowManager.LayoutParams.WRAP_CONTENT
@@ -180,6 +186,7 @@ class FloatingOverlayButton(
                 actionButton.visibility = View.VISIBLE
                 actionButton.text = "Вставить"
                 actionButton.setTextColor(Color.rgb(47, 133, 90))
+                improveButton.visibility = if (canImprove) View.VISIBLE else View.GONE
             }
             State.ERROR -> {
                 params.width = WindowManager.LayoutParams.WRAP_CONTENT
@@ -187,12 +194,26 @@ class FloatingOverlayButton(
                 visual.setBackgroundResource(R.drawable.overlay_button_active_bg_error)
                 dot.visibility = View.GONE
                 actionButton.visibility = View.GONE
+                improveButton.visibility = View.GONE
             }
         }
     }
 
     private fun statusText(): TextView {
         return view?.findViewById(R.id.overlayStatus) ?: TextView(context)
+    }
+
+    private fun applyPillBackground(solid: Boolean) {
+        val visual = view?.findViewById<View>(R.id.overlayVisual) ?: return
+        val night = isNightMode()
+        visual.setBackgroundResource(
+            when {
+                solid && night -> R.drawable.overlay_pill_dark_solid
+                solid -> R.drawable.overlay_pill_light_solid
+                night -> R.drawable.overlay_pill_dark
+                else -> R.drawable.overlay_pill_light
+            }
+        )
     }
 
     private fun startPulse() {
@@ -229,15 +250,20 @@ class FloatingOverlayButton(
 
     private fun screenWidth(): Int = context.resources.displayMetrics.widthPixels
 
-    private fun collapsedWidth(): Int = dpToPx(24f).toInt()
+    private fun collapsedWidth(): Int = dpToPx(6f).toInt()
+
+    private fun touchWidth(): Int = collapsedWidth() * 2
 
     private fun setupSwipeGesture() {
         val actionButton = view?.findViewById<Button>(R.id.overlayActionButton)
+        val improveButton = view?.findViewById<Button>(R.id.overlayImproveButton)
         val closeButton = view?.findViewById<ImageView>(R.id.overlayCloseButton)
         view?.setOnTouchListener(object : OnTouchListener {
             override fun onTouch(v: View?, event: MotionEvent?): Boolean {
                 event ?: return false
-                if (event.action == MotionEvent.ACTION_DOWN && inButtonBounds(event, actionButton)) return false
+                if (event.action == MotionEvent.ACTION_DOWN &&
+                    (inButtonBounds(event, actionButton) || inButtonBounds(event, improveButton))
+                ) return false
                 if (state != State.IDLE) {
                     if (event.action == MotionEvent.ACTION_UP) onTap()
                     return true
@@ -297,10 +323,10 @@ class FloatingOverlayButton(
         swipeProgress = progress
         val root = view ?: return
         val icon = root.findViewById<ImageView>(R.id.overlayMicIcon) ?: return
-        val targetWidth = (collapsedWidth() + (screenWidth() - collapsedWidth()) * progress).toInt()
-        val targetPadding = dpToPx(7f * (1f - progress)).toInt()
+        val base = touchWidth()
+        val targetWidth = (base + (screenWidth() - base) * progress).toInt()
         params.width = targetWidth
-        root.setPadding(targetPadding, 0, targetPadding, 0)
+        root.setPadding((collapsedWidth() * (1f - progress)).toInt(), 0, 0, 0)
         val targetIconSize = dpToPx(7f + 17f * progress).toInt()
         icon.alpha = progress
         icon.layoutParams?.let {
@@ -309,6 +335,7 @@ class FloatingOverlayButton(
         }
         root.findViewById<View>(R.id.overlayBarLabel)?.alpha = progress
         root.findViewById<View>(R.id.overlayCloseButton)?.alpha = progress
+        applyPillBackground(progress >= 1f)
         try {
             windowManager.updateViewLayout(root, params)
         } catch (_: Exception) {}
@@ -317,8 +344,8 @@ class FloatingOverlayButton(
     private fun resetSwipe() {
         swipeProgress = 0f
         val root = view ?: return
-        params.width = collapsedWidth()
-        root.setPadding(dpToPx(7f).toInt(), 0, dpToPx(7f).toInt(), 0)
+        params.width = touchWidth()
+        root.setPadding(collapsedWidth(), 0, 0, 0)
         val icon = root.findViewById<ImageView>(R.id.overlayMicIcon) ?: return
         val targetIconSize = dpToPx(7f).toInt()
         icon.alpha = 0f
@@ -328,6 +355,7 @@ class FloatingOverlayButton(
         }
         root.findViewById<View>(R.id.overlayBarLabel)?.alpha = 0f
         root.findViewById<View>(R.id.overlayCloseButton)?.alpha = 0f
+        applyPillBackground(false)
         try {
             windowManager.updateViewLayout(root, params)
         } catch (_: Exception) {}

@@ -7,7 +7,7 @@
 
     <application
         android:name=".PicherogniserApp"
-        android:label="С Пичерико Гнизер"
+        android:label="@string/app_name"
         android:icon="@mipmap/ic_launcher"
         android:allowBackup="false"
         android:usesCleartextTraffic="true"
@@ -26,7 +26,7 @@
 
         <service
             android:name=".SpeechRecognitionService"
-            android:label="С Пичерико Гнизер"
+            android:label="@string/app_name"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.speech.RecognitionService" />

@@ -11,8 +11,8 @@ android {
         applicationId = "dev.sobogd.picherogniser"
         minSdk = 34
         targetSdk = 34
-        versionCode = 11
-        versionName = "11"
+        versionCode = 17
+        versionName = "17"
     }
 
     signingConfigs {

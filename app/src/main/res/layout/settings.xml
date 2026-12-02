@@ -117,6 +117,114 @@
             android:textColor="#1A202C"
             android:background="#FFFFFF" />
 
+        <CheckBox
+            android:id="@+id/directModeCheck"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:text="@string/direct_mode_label"
+            android:textSize="14sp"
+            android:textColor="#2D3748" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="28dp"
+            android:text="@string/llm_section"
+            android:textSize="18sp"
+            android:textStyle="bold"
+            android:textColor="#1A202C" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:text="@string/llm_address_label"
+            android:textSize="14sp"
+            android:textColor="#2D3748" />
+
+        <EditText
+            android:id="@+id/llmAddressField"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:inputType="text"
+            android:hint="по умолчанию — тот же, что сервер"
+            android:textColor="#1A202C"
+            android:background="#FFFFFF" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:text="@string/llm_port_label"
+            android:textSize="14sp"
+            android:textColor="#2D3748" />
+
+        <EditText
+            android:id="@+id/llmPortField"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:inputType="number"
+            android:hint="по умолчанию — тот же, что сервер"
+            android:textColor="#1A202C"
+            android:background="#FFFFFF" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:text="@string/llm_token_label"
+            android:textSize="14sp"
+            android:textColor="#2D3748" />
+
+        <EditText
+            android:id="@+id/llmTokenField"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:inputType="text"
+            android:textColor="#1A202C"
+            android:background="#FFFFFF" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:text="@string/llm_model_label"
+            android:textSize="14sp"
+            android:textColor="#2D3748" />
+
+        <EditText
+            android:id="@+id/llmModelField"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:inputType="text"
+            android:hint="по умолчанию — сервер"
+            android:textColor="#1A202C"
+            android:background="#FFFFFF" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:text="@string/llm_prompt_label"
+            android:textSize="14sp"
+            android:textColor="#2D3748" />
+
+        <EditText
+            android:id="@+id/llmPromptField"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:inputType="textMultiLine"
+            android:minLines="4"
+            android:gravity="top|start"
+            android:textColor="#1A202C"
+            android:background="#FFFFFF" />
+
         <Button
             android:id="@+id/saveButton"
             android:layout_width="match_parent"

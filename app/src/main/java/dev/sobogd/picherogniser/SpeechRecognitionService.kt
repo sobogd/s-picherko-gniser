@@ -106,7 +106,7 @@ class SpeechRecognitionService : RecognitionService() {
             return
         }
 
-        val client = SttClient(AppPrefs.serverBaseUrl(this), token, AppPrefs.model(this))
+        val client = SttClient(AppPrefs.serverBaseUrl(this), token, AppPrefs.model(this), AppPrefs.sttDirect(this))
         client.recognize(
             wav, language,
             onError = {

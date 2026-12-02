@@ -8,7 +8,8 @@ import java.net.URL
 class SttClient(
     private val baseUrl: String,
     private val token: String,
-    private val model: String = ""
+    private val model: String = "",
+    private val direct: Boolean = false
 ) {
 
     data class Result(val text: String, val language: String, val duration: Double)
@@ -21,16 +22,17 @@ class SttClient(
     ) {
         Thread {
             try {
-                val url = URL("$baseUrl/recognize")
+                val url = if (direct) URL("$baseUrl/v1/audio/transcriptions") else URL("$baseUrl/recognize")
                 val conn = (url.openConnection() as HttpURLConnection).apply {
                     requestMethod = "POST"
                     connectTimeout = 30000
                     readTimeout = 300000
                     doOutput = true
-                    setRequestProperty("X-API-Key", token)
+                    if (direct) setRequestProperty("Authorization", "Bearer $token")
+                    else setRequestProperty("X-API-Key", token)
                     setRequestProperty("Content-Type", "multipart/form-data; boundary=$BOUNDARY")
                 }
-                val body = buildMultipart(wav, language)
+                val body = buildMultipart(wav, language, if (direct) model.ifBlank { DEFAULT_DIRECT_MODEL } else model)
                 conn.outputStream.use { it.write(body) }
                 val code = conn.responseCode
                 val respText = try {
@@ -82,7 +84,7 @@ class SttClient(
         }
     }
 
-    private fun buildMultipart(wav: ByteArray, language: String): ByteArray {
+    private fun buildMultipart(wav: ByteArray, language: String, model: String): ByteArray {
         val crlf = "\r\n".toByteArray()
         val out = ByteArrayOutputStream()
         out.write("--$BOUNDARY\r\n".toByteArray())
@@ -109,5 +111,6 @@ class SttClient(
 
     companion object {
         private const val BOUNDARY = "----Voice6001Boundary"
+        private const val DEFAULT_DIRECT_MODEL = "Qwen3-ASR-1.7B-4bit"
     }
 }

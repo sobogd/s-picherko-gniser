@@ -16,12 +16,14 @@ class OverlayRecognitionController(
     private var lastText = ""
     private var recording = false
     private var recognizing = false
+    private var improving = false
     private var active = false
 
     private val button = FloatingOverlayButton(
         context,
         onTap = { onButtonTap() },
-        onInsert = { onInsert() }
+        onInsert = { onInsert() },
+        onImprove = { onImprove() }
     )
 
     fun show() {
@@ -40,6 +42,7 @@ class OverlayRecognitionController(
                 } catch (_: Exception) {}
             }.start()
         }
+        improving = false
         button.hide()
         active = false
         onStatus("Кнопка скрыта")
@@ -49,10 +52,12 @@ class OverlayRecognitionController(
 
     private fun onButtonTap() {
         when {
-            recognizing -> return
+            recognizing || improving -> return
             recording -> stopAndRecognize()
-            button.currentState() == FloatingOverlayButton.State.DONE ||
-                button.currentState() == FloatingOverlayButton.State.ERROR -> resetToIdle()
+            button.currentState() == FloatingOverlayButton.State.DONE -> resetToIdle()
+            button.currentState() == FloatingOverlayButton.State.ERROR ->
+                if (lastText.isBlank()) resetToIdle()
+                else button.setDone(lastText, AppPrefs.isLlmConfigured(context))
             else -> startRecording()
         }
     }
@@ -69,6 +74,42 @@ class OverlayRecognitionController(
         lastText = ""
         onStatus(if (inserted) "Вставлено" else "Не удалось вставить — проверьте доступность")
         button.setIdle()
+    }
+
+    private fun onImprove() {
+        if (improving || lastText.isBlank()) return
+        if (!AppPrefs.isLlmConfigured(context)) {
+            button.setError("Настройте LLM в настройках")
+            return
+        }
+        improving = true
+        button.setRecognizing("Улучшаю…")
+        LlmClient(
+            AppPrefs.llmBaseUrl(context),
+            AppPrefs.llmToken(context),
+            AppPrefs.llmModel(context)
+        ).improve(
+            lastText,
+            AppPrefs.llmPrompt(context),
+            onError = { error ->
+                runUi {
+                    improving = false
+                    button.setError(error)
+                }
+            },
+            onDone = { improved ->
+                runUi {
+                    improving = false
+                    val text = improved.trim()
+                    if (text.isBlank()) {
+                        button.setError("Пустой ответ")
+                    } else {
+                        lastText = text
+                        button.setDone(text, AppPrefs.isLlmConfigured(context))
+                    }
+                }
+            }
+        )
     }
 
     private fun startRecording() {
@@ -105,7 +146,7 @@ class OverlayRecognitionController(
             }
             val token = AppPrefs.token(context)
             val language = AppPrefs.language(context)
-            SttClient(AppPrefs.serverBaseUrl(context), token, AppPrefs.model(context)).recognize(
+            SttClient(AppPrefs.serverBaseUrl(context), token, AppPrefs.model(context), AppPrefs.sttDirect(context)).recognize(
                 wav, language,
                 onError = { error ->
                     runUi {
@@ -123,7 +164,7 @@ class OverlayRecognitionController(
                             onStatus("Пустой ответ")
                         } else {
                             lastText = text
-                            button.setDone(text)
+                            button.setDone(text, AppPrefs.isLlmConfigured(context))
                             onStatus("Готово — нажмите «Вставить»")
                         }
                     }
