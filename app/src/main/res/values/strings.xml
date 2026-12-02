@@ -10,8 +10,7 @@
     <string name="settings_title">Настройки</string>
     <string name="address_label">Адрес сервера</string>
     <string name="port_label">Порт</string>
-    <string name="token_label">Токен</string>
-    <string name="direct_mode_label">Прямой режим: запросы напрямую к модели на Mac (mlx-бэкенд, порт 6002, Bearer), без прокси. Выключить — старый прокси-режим (/recognize, X-API-Key, порт 6001)</string>
+    <string name="token_label">Токен (Bearer)</string>
     <string name="model_label">Модель (необязательно)</string>
     <string name="language_label">Язык (ISO)</string>
     <string name="llm_section">Улучшение текста (LLM)</string>

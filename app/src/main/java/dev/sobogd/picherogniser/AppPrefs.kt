@@ -12,7 +12,6 @@ object AppPrefs {
     private const val KEY_HOST = "host"
     private const val KEY_PORT = "port"
     private const val KEY_MODEL = "model"
-    private const val KEY_STT_DIRECT = "stt_direct"
     private const val KEY_LLM_HOST = "llm_host"
     private const val KEY_LLM_PORT = "llm_port"
     private const val KEY_LLM_TOKEN = "llm_token"
@@ -79,14 +78,6 @@ object AppPrefs {
 
     fun setModel(context: Context, value: String) {
         prefs(context).edit().putString(KEY_MODEL, value.trim()).apply()
-    }
-
-    fun sttDirect(context: Context): Boolean {
-        return (prefs(context).getString(KEY_STT_DIRECT, "true") ?: "true") == "true"
-    }
-
-    fun setSttDirect(context: Context, value: Boolean) {
-        prefs(context).edit().putString(KEY_STT_DIRECT, value.toString()).apply()
     }
 
     fun serverBaseUrl(context: Context): String = "http://${host(context)}:${port(context)}"

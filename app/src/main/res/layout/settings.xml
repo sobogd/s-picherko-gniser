@@ -117,15 +117,6 @@
             android:textColor="#1A202C"
             android:background="#FFFFFF" />
 
-        <CheckBox
-            android:id="@+id/directModeCheck"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="20dp"
-            android:text="@string/direct_mode_label"
-            android:textSize="14sp"
-            android:textColor="#2D3748" />
-
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"

@@ -8,7 +8,6 @@ import android.os.Handler
 import android.os.Looper
 import android.provider.Settings
 import android.widget.Button
-import android.widget.CheckBox
 import android.widget.EditText
 import android.widget.TextView
 import android.content.Intent
@@ -21,7 +20,6 @@ class SettingsActivity : Activity() {
     private lateinit var tokenField: EditText
     private lateinit var modelField: EditText
     private lateinit var languageField: EditText
-    private lateinit var directModeCheck: CheckBox
     private lateinit var llmAddressField: EditText
     private lateinit var llmPortField: EditText
     private lateinit var llmTokenField: EditText
@@ -41,7 +39,6 @@ class SettingsActivity : Activity() {
         tokenField = findViewById(R.id.tokenField)
         modelField = findViewById(R.id.modelField)
         languageField = findViewById(R.id.languageField)
-        directModeCheck = findViewById(R.id.directModeCheck)
         llmAddressField = findViewById(R.id.llmAddressField)
         llmPortField = findViewById(R.id.llmPortField)
         llmTokenField = findViewById(R.id.llmTokenField)
@@ -54,7 +51,6 @@ class SettingsActivity : Activity() {
         tokenField.setText(AppPrefs.token(this))
         modelField.setText(AppPrefs.model(this))
         languageField.setText(AppPrefs.language(this))
-        directModeCheck.isChecked = AppPrefs.sttDirect(this)
         llmAddressField.setText(AppPrefs.llmHost(this))
         llmPortField.setText(if (AppPrefs.llmPort(this) > 0) AppPrefs.llmPort(this).toString() else "")
         llmTokenField.setText(AppPrefs.llmToken(this))
@@ -106,7 +102,6 @@ class SettingsActivity : Activity() {
         AppPrefs.setToken(this, tokenField.text.toString())
         AppPrefs.setModel(this, modelField.text.toString())
         AppPrefs.setLanguage(this, languageField.text.toString())
-        AppPrefs.setSttDirect(this, directModeCheck.isChecked)
 
         var llmHost = llmAddressField.text.toString().trim()
         if (llmHost.contains("://")) llmHost = llmHost.substringAfter("://")

@@ -146,7 +146,7 @@ class OverlayRecognitionController(
             }
             val token = AppPrefs.token(context)
             val language = AppPrefs.language(context)
-            SttClient(AppPrefs.serverBaseUrl(context), token, AppPrefs.model(context), AppPrefs.sttDirect(context)).recognize(
+            SttClient(AppPrefs.serverBaseUrl(context), token, AppPrefs.model(context)).recognize(
                 wav, language,
                 onError = { error ->
                     runUi {
