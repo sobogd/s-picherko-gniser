@@ -1,9 +1,9 @@
 package dev.sobogd.picherogniser
 
 import android.content.Context
-import android.content.res.Configuration
-import android.graphics.Color
 import android.graphics.PixelFormat
+import android.graphics.drawable.ColorDrawable
+import android.util.TypedValue
 import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.MotionEvent
@@ -109,9 +109,16 @@ class FloatingOverlayButton(
 
     fun currentState(): State = state
 
-    private fun isNightMode(): Boolean {
-        val night = context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK
-        return night == Configuration.UI_MODE_NIGHT_YES
+    private fun surfaceColor(): Int {
+        val tv = TypedValue()
+        context.theme.resolveAttribute(android.R.attr.colorBackground, tv, true)
+        return tv.data
+    }
+
+    private fun textColor(): Int {
+        val tv = TypedValue()
+        context.theme.resolveAttribute(android.R.attr.textColorPrimary, tv, true)
+        return tv.data
     }
 
     private fun applyStateAndUpdateLayout() {
@@ -139,6 +146,8 @@ class FloatingOverlayButton(
 
         idle.visibility = View.GONE
         fullRow.visibility = View.GONE
+        visual.background = ColorDrawable(surfaceColor())
+        recStatusText().setTextColor(textColor())
 
         when (state) {
             State.IDLE -> {
@@ -146,26 +155,22 @@ class FloatingOverlayButton(
                 dot.visibility = View.GONE
                 params.width = if (expanded) screenWidth() else touchWidth()
                 root.setPadding(if (expanded) 0 else touchWidth() - collapsedWidth(), 0, 0, 0)
-                applyPillBackground(expanded)
-                val accent = if (isNightMode()) Color.WHITE else Color.rgb(43, 108, 176)
-                micIcon.setColorFilter(accent)
-                barLabel.setTextColor(accent)
-                closeButton.setColorFilter(accent)
+                micIcon.setColorFilter(textColor())
+                barLabel.setTextColor(textColor())
+                closeButton.setColorFilter(textColor())
             }
             State.RECORDING -> {
                 setFullRow(visual, root)
-                visual.setBackgroundResource(R.drawable.overlay_button_active_bg_recording)
                 fullRow.visibility = View.VISIBLE
                 dot.visibility = View.VISIBLE
                 improveIcon.visibility = View.GONE
                 reRecordIcon.visibility = View.GONE
                 checkButton.visibility = View.VISIBLE
                 closeFull.visibility = View.VISIBLE
-                setWhiteIcons(improveIcon, checkButton, closeFull)
+                setThemeIcons(improveIcon, checkButton, closeFull)
             }
             State.RECOGNIZING -> {
                 setFullRow(visual, root)
-                visual.setBackgroundResource(R.drawable.overlay_button_active_bg_recording)
                 fullRow.visibility = View.VISIBLE
                 dot.visibility = View.GONE
                 improveIcon.visibility = View.GONE
@@ -175,18 +180,16 @@ class FloatingOverlayButton(
             }
             State.DONE -> {
                 setFullRow(visual, root)
-                visual.setBackgroundResource(R.drawable.overlay_button_active_bg_recording)
                 fullRow.visibility = View.VISIBLE
                 dot.visibility = View.GONE
                 improveIcon.visibility = if (canImprove) View.VISIBLE else View.GONE
                 reRecordIcon.visibility = View.VISIBLE
                 checkButton.visibility = View.VISIBLE
                 closeFull.visibility = View.VISIBLE
-                setWhiteIcons(improveIcon, reRecordIcon, checkButton, closeFull)
+                setThemeIcons(improveIcon, reRecordIcon, checkButton, closeFull)
             }
             State.ERROR -> {
                 setFullRow(visual, root)
-                visual.setBackgroundResource(R.drawable.overlay_button_active_bg_error)
                 fullRow.visibility = View.VISIBLE
                 dot.visibility = View.GONE
                 improveIcon.visibility = View.GONE
@@ -202,25 +205,12 @@ class FloatingOverlayButton(
         root.setPadding(0, 0, 0, 0)
     }
 
-    private fun setWhiteIcons(vararg icons: ImageView) {
-        icons.forEach { it.setColorFilter(Color.WHITE) }
+    private fun setThemeIcons(vararg icons: ImageView) {
+        icons.forEach { it.setColorFilter(textColor()) }
     }
 
     private fun recStatusText(): TextView {
         return view?.findViewById(R.id.overlayRecStatus) ?: TextView(context)
-    }
-
-    private fun applyPillBackground(solid: Boolean) {
-        val visual = view?.findViewById<View>(R.id.overlayVisual) ?: return
-        val night = isNightMode()
-        visual.setBackgroundResource(
-            when {
-                solid && night -> R.drawable.overlay_pill_dark_solid
-                solid -> R.drawable.overlay_pill_light_solid
-                night -> R.drawable.overlay_pill_dark
-                else -> R.drawable.overlay_pill_light
-            }
-        )
     }
 
     private fun startPulse() {
@@ -371,7 +361,6 @@ class FloatingOverlayButton(
         }
         root.findViewById<View>(R.id.overlayBarLabel)?.alpha = progress
         root.findViewById<View>(R.id.overlayCloseButton)?.alpha = progress
-        applyPillBackground(progress >= 1f)
         try {
             windowManager.updateViewLayout(root, params)
         } catch (_: Exception) {}
@@ -391,7 +380,6 @@ class FloatingOverlayButton(
         }
         root.findViewById<View>(R.id.overlayBarLabel)?.alpha = 0f
         root.findViewById<View>(R.id.overlayCloseButton)?.alpha = 0f
-        applyPillBackground(false)
         try {
             windowManager.updateViewLayout(root, params)
         } catch (_: Exception) {}

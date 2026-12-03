@@ -9,7 +9,7 @@
         android:id="@+id/overlayVisual"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@drawable/overlay_pill_light"
+        android:background="@android:color/transparent"
         android:elevation="4dp">
 
         <LinearLayout
