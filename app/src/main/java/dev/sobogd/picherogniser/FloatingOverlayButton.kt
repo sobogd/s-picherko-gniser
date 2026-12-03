@@ -19,6 +19,7 @@ class FloatingOverlayButton(
     private val onTap: () -> Unit,
     private val onInsert: () -> Unit = {},
     private val onImprove: () -> Unit = {},
+    private val onReRecord: () -> Unit = {},
     private val onCancel: () -> Unit = {}
 ) {
     private val windowManager = context.getSystemService(Context.WINDOW_SERVICE) as WindowManager
@@ -132,6 +133,7 @@ class FloatingOverlayButton(
         val barLabel = root.findViewById<TextView>(R.id.overlayBarLabel)
         val closeButton = root.findViewById<ImageView>(R.id.overlayCloseButton)
         val improveIcon = root.findViewById<ImageView>(R.id.overlayImproveIcon)
+        val reRecordIcon = root.findViewById<ImageView>(R.id.overlayReRecordIcon)
         val checkButton = root.findViewById<ImageView>(R.id.overlayCheckButton)
         val closeFull = root.findViewById<ImageView>(R.id.overlayCloseFull)
 
@@ -156,6 +158,7 @@ class FloatingOverlayButton(
                 fullRow.visibility = View.VISIBLE
                 dot.visibility = View.VISIBLE
                 improveIcon.visibility = View.GONE
+                reRecordIcon.visibility = View.GONE
                 checkButton.visibility = View.VISIBLE
                 closeFull.visibility = View.VISIBLE
                 setWhiteIcons(improveIcon, checkButton, closeFull)
@@ -166,6 +169,7 @@ class FloatingOverlayButton(
                 fullRow.visibility = View.VISIBLE
                 dot.visibility = View.GONE
                 improveIcon.visibility = View.GONE
+                reRecordIcon.visibility = View.GONE
                 checkButton.visibility = View.GONE
                 closeFull.visibility = View.GONE
             }
@@ -175,9 +179,10 @@ class FloatingOverlayButton(
                 fullRow.visibility = View.VISIBLE
                 dot.visibility = View.GONE
                 improveIcon.visibility = if (canImprove) View.VISIBLE else View.GONE
+                reRecordIcon.visibility = View.VISIBLE
                 checkButton.visibility = View.VISIBLE
-                closeFull.visibility = View.GONE
-                setWhiteIcons(improveIcon, checkButton, closeFull)
+                closeFull.visibility = View.VISIBLE
+                setWhiteIcons(improveIcon, reRecordIcon, checkButton, closeFull)
             }
             State.ERROR -> {
                 setFullRow(visual, root)
@@ -185,6 +190,7 @@ class FloatingOverlayButton(
                 fullRow.visibility = View.VISIBLE
                 dot.visibility = View.GONE
                 improveIcon.visibility = View.GONE
+                reRecordIcon.visibility = View.GONE
                 checkButton.visibility = View.GONE
                 closeFull.visibility = View.GONE
             }
@@ -272,6 +278,7 @@ class FloatingOverlayButton(
         val closeFull = view?.findViewById<ImageView>(R.id.overlayCloseFull)
         val checkButton = view?.findViewById<ImageView>(R.id.overlayCheckButton)
         val improveIcon = view?.findViewById<ImageView>(R.id.overlayImproveIcon)
+        val reRecordIcon = view?.findViewById<ImageView>(R.id.overlayReRecordIcon)
         view?.setOnTouchListener(object : OnTouchListener {
             override fun onTouch(v: View?, event: MotionEvent?): Boolean {
                 event ?: return false
@@ -283,8 +290,12 @@ class FloatingOverlayButton(
                                 else onTap()
                             }
                             State.DONE -> {
-                                if (inButtonBounds(event, checkButton)) onInsert()
-                                else if (inButtonBounds(event, improveIcon)) onImprove()
+                                when {
+                                    inButtonBounds(event, checkButton) -> onInsert()
+                                    inButtonBounds(event, improveIcon) -> onImprove()
+                                    inButtonBounds(event, reRecordIcon) -> onReRecord()
+                                    inButtonBounds(event, closeFull) -> onCancel()
+                                }
                             }
                             State.ERROR -> onTap()
                             else -> {}

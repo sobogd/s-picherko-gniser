@@ -24,6 +24,7 @@ class OverlayRecognitionController(
         onTap = { onButtonTap() },
         onInsert = { onInsert() },
         onImprove = { onImprove() },
+        onReRecord = { onReRecord() },
         onCancel = { onCancelRecording() }
     )
 
@@ -71,9 +72,29 @@ class OverlayRecognitionController(
                     recorder.cancel()
                 } catch (_: Exception) {}
             }.start()
+            button.setIdle()
+            onStatus("Запись отменена")
+        } else {
+            lastText = ""
+            resetToIdle()
         }
-        button.setIdle()
-        onStatus("Запись отменена")
+    }
+
+    private fun onReRecord() {
+        lastText = ""
+        if (!hasMicPermission()) {
+            button.setError("Нужно разрешение на микрофон")
+            onStatus("Нужно разрешение на микрофон")
+            return
+        }
+        if (recorder.start()) {
+            recording = true
+            button.setRecording()
+            onStatus("Записываю…")
+        } else {
+            button.setError("Не удалось начать запись")
+            onStatus("Не удалось начать запись")
+        }
     }
 
     private fun resetToIdle() {

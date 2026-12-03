@@ -96,6 +96,16 @@
                 android:visibility="gone" />
 
             <ImageView
+                android:id="@+id/overlayReRecordIcon"
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:layout_marginLeft="8dp"
+                android:padding="10dp"
+                android:src="@drawable/ic_mic"
+                android:contentDescription="Записать заново"
+                android:visibility="gone" />
+
+            <ImageView
                 android:id="@+id/overlayCheckButton"
                 android:layout_width="44dp"
                 android:layout_height="44dp"
