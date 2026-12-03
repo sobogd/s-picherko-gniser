@@ -28,10 +28,6 @@ class FloatingOverlayButton(
     private var view: View? = null
     private var pulseAnimator: ValueAnimator? = null
     private var swipeStartX = 0f
-    private var swipeBaseProgress = 0f
-    private var swipeProgress = 0f
-    private var expanded = false
-    private var closeTouch = false
     private var canImprove = false
 
     private var state: State = State.IDLE
@@ -73,8 +69,6 @@ class FloatingOverlayButton(
     fun setIdle() {
         stopPulse()
         state = State.IDLE
-        expanded = false
-        resetSwipe()
         applyHandleGeometry()
         applyStateAndUpdateLayout()
     }
@@ -131,33 +125,23 @@ class FloatingOverlayButton(
     private fun applyState() {
         val root = view ?: return
         val visual = root.findViewById<View>(R.id.overlayVisual)
-        val idle = root.findViewById<View>(R.id.overlayIdle)
         val fullRow = root.findViewById<View>(R.id.overlayFullRow)
         val dot = root.findViewById<View>(R.id.overlayDot)
-        val micIcon = root.findViewById<ImageView>(R.id.overlayMicIcon)
-        val barLabel = root.findViewById<TextView>(R.id.overlayBarLabel)
-        val closeButton = root.findViewById<ImageView>(R.id.overlayCloseButton)
         val improveIcon = root.findViewById<ImageView>(R.id.overlayImproveIcon)
         val reRecordIcon = root.findViewById<ImageView>(R.id.overlayReRecordIcon)
         val checkButton = root.findViewById<ImageView>(R.id.overlayCheckButton)
         val closeFull = root.findViewById<ImageView>(R.id.overlayCloseFull)
 
-        idle.visibility = View.GONE
         fullRow.visibility = View.GONE
         visual.background = ColorDrawable(surfaceColor())
         recStatusText().setTextColor(textColor())
 
         when (state) {
             State.IDLE -> {
-                idle.visibility = View.VISIBLE
                 dot.visibility = View.GONE
-                params.width = if (expanded) screenWidth() else touchWidth()
-                root.setPadding(if (expanded) 0 else touchWidth() - collapsedWidth(), 0, 0, 0)
+                params.width = touchWidth()
+                root.setPadding(touchWidth() - collapsedWidth(), 0, 0, 0)
                 visual.background = ColorDrawable(textColor())
-                val inverse = surfaceColor()
-                micIcon.setColorFilter(inverse)
-                barLabel.setTextColor(inverse)
-                closeButton.setColorFilter(inverse)
             }
             State.RECORDING -> {
                 setFullRow(visual, root)
@@ -246,7 +230,6 @@ class FloatingOverlayButton(
     private fun applyHandleGeometry() {
         val root = view ?: return
         val h = dpToPx(AppPrefs.handleHeight(context).toFloat()).toInt()
-        root.findViewById<View>(R.id.overlayIdle)?.layoutParams?.let { it.height = h }
         root.findViewById<View>(R.id.overlayFullRow)?.layoutParams?.let { it.height = h }
         val screenH = context.resources.displayMetrics.heightPixels
         val pos = AppPrefs.handlePos(context) / 100f
@@ -265,7 +248,6 @@ class FloatingOverlayButton(
     private fun touchWidth(): Int = dpToPx(32f).toInt()
 
     private fun setupSwipeGesture() {
-        val closeButton = view?.findViewById<ImageView>(R.id.overlayCloseButton)
         val closeFull = view?.findViewById<ImageView>(R.id.overlayCloseFull)
         val checkButton = view?.findViewById<ImageView>(R.id.overlayCheckButton)
         val improveIcon = view?.findViewById<ImageView>(R.id.overlayImproveIcon)
@@ -295,94 +277,14 @@ class FloatingOverlayButton(
                     return true
                 }
                 when (event.action) {
-                    MotionEvent.ACTION_DOWN -> {
-                        if (expanded && inButtonBounds(event, closeButton)) {
-                            closeTouch = true
-                            return true
-                        }
-                        closeTouch = false
-                        swipeStartX = event.rawX
-                        swipeBaseProgress = swipeProgress
-                        return true
-                    }
-                    MotionEvent.ACTION_MOVE -> {
-                        if (closeTouch) return true
-                        val dx = swipeStartX - event.rawX
-                        setSwipeProgress((swipeBaseProgress + dx / dpToPx(60f)).coerceIn(0f, 1f))
-                        return true
-                    }
+                    MotionEvent.ACTION_DOWN -> swipeStartX = event.rawX
                     MotionEvent.ACTION_UP -> {
-                        if (closeTouch) {
-                            closeTouch = false
-                            resetSwipe()
-                            expanded = false
-                            return true
-                        }
                         val dx = swipeStartX - event.rawX
-                        if (expanded && kotlin.math.abs(dx) < dpToPx(8f)) {
-                            expanded = false
-                            onTap()
-                            return true
-                        }
-                        if (swipeProgress > 0.35f) {
-                            setSwipeProgress(1f)
-                            expanded = true
-                            onTap()
-                        } else {
-                            resetSwipe()
-                            expanded = false
-                        }
-                        return true
-                    }
-                    MotionEvent.ACTION_CANCEL -> {
-                        closeTouch = false
-                        resetSwipe()
-                        expanded = false
-                        return true
+                        if (dx > dpToPx(21f)) onTap()
                     }
                 }
-                return false
+                return true
             }
         })
-    }
-
-    private fun setSwipeProgress(progress: Float) {
-        swipeProgress = progress
-        val root = view ?: return
-        val icon = root.findViewById<ImageView>(R.id.overlayMicIcon) ?: return
-        val base = touchWidth()
-        val targetWidth = (base + (screenWidth() - base) * progress).toInt()
-        params.width = targetWidth
-        root.setPadding(((touchWidth() - collapsedWidth()) * (1f - progress)).toInt(), 0, 0, 0)
-        val targetIconSize = dpToPx(7f + 17f * progress).toInt()
-        icon.alpha = progress
-        icon.layoutParams?.let {
-            it.width = targetIconSize
-            it.height = targetIconSize
-        }
-        root.findViewById<View>(R.id.overlayBarLabel)?.alpha = progress
-        root.findViewById<View>(R.id.overlayCloseButton)?.alpha = progress
-        try {
-            windowManager.updateViewLayout(root, params)
-        } catch (_: Exception) {}
-    }
-
-    private fun resetSwipe() {
-        swipeProgress = 0f
-        val root = view ?: return
-        params.width = touchWidth()
-        root.setPadding(touchWidth() - collapsedWidth(), 0, 0, 0)
-        val icon = root.findViewById<ImageView>(R.id.overlayMicIcon) ?: return
-        val targetIconSize = dpToPx(7f).toInt()
-        icon.alpha = 0f
-        icon.layoutParams?.let {
-            it.width = targetIconSize
-            it.height = targetIconSize
-        }
-        root.findViewById<View>(R.id.overlayBarLabel)?.alpha = 0f
-        root.findViewById<View>(R.id.overlayCloseButton)?.alpha = 0f
-        try {
-            windowManager.updateViewLayout(root, params)
-        } catch (_: Exception) {}
     }
 }
