@@ -109,17 +109,16 @@ class FloatingOverlayButton(
 
     fun currentState(): State = state
 
-    private fun surfaceColor(): Int {
+    private fun resolveAttr(attr: Int): Int {
+        val themed = android.view.ContextThemeWrapper(context, R.style.Theme_Picherogniser)
         val tv = TypedValue()
-        context.theme.resolveAttribute(android.R.attr.colorBackground, tv, true)
+        themed.theme.resolveAttribute(attr, tv, true)
         return tv.data
     }
 
-    private fun textColor(): Int {
-        val tv = TypedValue()
-        context.theme.resolveAttribute(android.R.attr.textColorPrimary, tv, true)
-        return tv.data
-    }
+    private fun surfaceColor(): Int = resolveAttr(android.R.attr.colorBackground)
+
+    private fun textColor(): Int = resolveAttr(android.R.attr.textColorPrimary)
 
     private fun applyStateAndUpdateLayout() {
         applyState()

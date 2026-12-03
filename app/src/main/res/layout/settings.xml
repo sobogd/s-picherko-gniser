@@ -17,7 +17,7 @@
             android:text="@string/settings_title"
             android:textSize="28sp"
             android:textStyle="bold"
-            android:textColor="#1A202C" />
+            android:textColor="?android:attr/textColorPrimary" />
 
         <TextView
             android:layout_width="match_parent"
@@ -25,7 +25,7 @@
             android:layout_marginTop="12dp"
             android:text="@string/hint_settings"
             android:textSize="13sp"
-            android:textColor="#718096" />
+            android:textColor="?android:attr/textColorSecondary" />
 
         <TextView
             android:layout_width="match_parent"
@@ -33,7 +33,7 @@
             android:layout_marginTop="24dp"
             android:text="@string/address_label"
             android:textSize="14sp"
-            android:textColor="#2D3748" />
+            android:textColor="?android:attr/textColorPrimary" />
 
         <EditText
             android:id="@+id/addressField"
@@ -42,8 +42,9 @@
             android:layout_marginTop="6dp"
             android:inputType="text"
             android:hint="46.225.143.221"
-            android:textColor="#1A202C"
-            android:background="?android:attr/colorBackground" />
+            android:textColor="?android:attr/textColorPrimary"
+            android:background="?android:attr/colorBackground"
+            android:padding="12dp" />
 
         <TextView
             android:layout_width="match_parent"
@@ -51,7 +52,7 @@
             android:layout_marginTop="20dp"
             android:text="@string/port_label"
             android:textSize="14sp"
-            android:textColor="#2D3748" />
+            android:textColor="?android:attr/textColorPrimary" />
 
         <EditText
             android:id="@+id/portField"
@@ -60,8 +61,9 @@
             android:layout_marginTop="6dp"
             android:inputType="number"
             android:hint="6001"
-            android:textColor="#1A202C"
-            android:background="?android:attr/colorBackground" />
+            android:textColor="?android:attr/textColorPrimary"
+            android:background="?android:attr/colorBackground"
+            android:padding="12dp" />
 
         <TextView
             android:layout_width="match_parent"
@@ -69,7 +71,7 @@
             android:layout_marginTop="20dp"
             android:text="@string/token_label"
             android:textSize="14sp"
-            android:textColor="#2D3748" />
+            android:textColor="?android:attr/textColorPrimary" />
 
         <EditText
             android:id="@+id/tokenField"
@@ -78,8 +80,9 @@
             android:layout_marginTop="6dp"
             android:inputType="textPassword"
             android:hint="••••••••"
-            android:textColor="#1A202C"
-            android:background="?android:attr/colorBackground" />
+            android:textColor="?android:attr/textColorPrimary"
+            android:background="?android:attr/colorBackground"
+            android:padding="12dp" />
 
         <TextView
             android:layout_width="match_parent"
@@ -87,7 +90,7 @@
             android:layout_marginTop="20dp"
             android:text="@string/model_label"
             android:textSize="14sp"
-            android:textColor="#2D3748" />
+            android:textColor="?android:attr/textColorPrimary" />
 
         <EditText
             android:id="@+id/modelField"
@@ -96,8 +99,9 @@
             android:layout_marginTop="6dp"
             android:inputType="text"
             android:hint="по умолчанию — сервер"
-            android:textColor="#1A202C"
-            android:background="?android:attr/colorBackground" />
+            android:textColor="?android:attr/textColorPrimary"
+            android:background="?android:attr/colorBackground"
+            android:padding="12dp" />
 
         <TextView
             android:layout_width="match_parent"
@@ -105,7 +109,7 @@
             android:layout_marginTop="20dp"
             android:text="@string/language_label"
             android:textSize="14sp"
-            android:textColor="#2D3748" />
+            android:textColor="?android:attr/textColorPrimary" />
 
         <EditText
             android:id="@+id/languageField"
@@ -114,8 +118,9 @@
             android:layout_marginTop="6dp"
             android:inputType="text"
             android:hint="ru"
-            android:textColor="#1A202C"
-            android:background="?android:attr/colorBackground" />
+            android:textColor="?android:attr/textColorPrimary"
+            android:background="?android:attr/colorBackground"
+            android:padding="12dp" />
 
         <TextView
             android:layout_width="match_parent"
@@ -124,7 +129,7 @@
             android:text="@string/llm_section"
             android:textSize="18sp"
             android:textStyle="bold"
-            android:textColor="#1A202C" />
+            android:textColor="?android:attr/textColorPrimary" />
 
         <TextView
             android:layout_width="match_parent"
@@ -132,7 +137,7 @@
             android:layout_marginTop="12dp"
             android:text="@string/llm_address_label"
             android:textSize="14sp"
-            android:textColor="#2D3748" />
+            android:textColor="?android:attr/textColorPrimary" />
 
         <EditText
             android:id="@+id/llmAddressField"
@@ -141,8 +146,9 @@
             android:layout_marginTop="6dp"
             android:inputType="text"
             android:hint="по умолчанию — тот же, что сервер"
-            android:textColor="#1A202C"
-            android:background="?android:attr/colorBackground" />
+            android:textColor="?android:attr/textColorPrimary"
+            android:background="?android:attr/colorBackground"
+            android:padding="12dp" />
 
         <TextView
             android:layout_width="match_parent"
@@ -150,7 +156,7 @@
             android:layout_marginTop="12dp"
             android:text="@string/llm_port_label"
             android:textSize="14sp"
-            android:textColor="#2D3748" />
+            android:textColor="?android:attr/textColorPrimary" />
 
         <EditText
             android:id="@+id/llmPortField"
@@ -159,8 +165,9 @@
             android:layout_marginTop="6dp"
             android:inputType="number"
             android:hint="по умолчанию — тот же, что сервер"
-            android:textColor="#1A202C"
-            android:background="?android:attr/colorBackground" />
+            android:textColor="?android:attr/textColorPrimary"
+            android:background="?android:attr/colorBackground"
+            android:padding="12dp" />
 
         <TextView
             android:layout_width="match_parent"
@@ -168,7 +175,7 @@
             android:layout_marginTop="12dp"
             android:text="@string/llm_token_label"
             android:textSize="14sp"
-            android:textColor="#2D3748" />
+            android:textColor="?android:attr/textColorPrimary" />
 
         <EditText
             android:id="@+id/llmTokenField"
@@ -176,8 +183,9 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="6dp"
             android:inputType="text"
-            android:textColor="#1A202C"
-            android:background="?android:attr/colorBackground" />
+            android:textColor="?android:attr/textColorPrimary"
+            android:background="?android:attr/colorBackground"
+            android:padding="12dp" />
 
         <TextView
             android:layout_width="match_parent"
@@ -185,7 +193,7 @@
             android:layout_marginTop="12dp"
             android:text="@string/llm_model_label"
             android:textSize="14sp"
-            android:textColor="#2D3748" />
+            android:textColor="?android:attr/textColorPrimary" />
 
         <EditText
             android:id="@+id/llmModelField"
@@ -194,8 +202,9 @@
             android:layout_marginTop="6dp"
             android:inputType="text"
             android:hint="по умолчанию — сервер"
-            android:textColor="#1A202C"
-            android:background="?android:attr/colorBackground" />
+            android:textColor="?android:attr/textColorPrimary"
+            android:background="?android:attr/colorBackground"
+            android:padding="12dp" />
 
         <TextView
             android:layout_width="match_parent"
@@ -203,7 +212,7 @@
             android:layout_marginTop="12dp"
             android:text="@string/llm_prompt_label"
             android:textSize="14sp"
-            android:textColor="#2D3748" />
+            android:textColor="?android:attr/textColorPrimary" />
 
         <EditText
             android:id="@+id/llmPromptField"
@@ -213,8 +222,9 @@
             android:inputType="textMultiLine"
             android:minLines="4"
             android:gravity="top|start"
-            android:textColor="#1A202C"
-            android:background="?android:attr/colorBackground" />
+            android:textColor="?android:attr/textColorPrimary"
+            android:background="?android:attr/colorBackground"
+            android:padding="12dp" />
 
         <TextView
             android:layout_width="match_parent"
@@ -223,7 +233,7 @@
             android:text="@string/overlay_button_section"
             android:textSize="18sp"
             android:textStyle="bold"
-            android:textColor="#1A202C" />
+            android:textColor="?android:attr/textColorPrimary" />
 
         <TextView
             android:layout_width="match_parent"
@@ -231,7 +241,7 @@
             android:layout_marginTop="12dp"
             android:text="@string/handle_height_label"
             android:textSize="14sp"
-            android:textColor="#2D3748" />
+            android:textColor="?android:attr/textColorPrimary" />
 
         <SeekBar
             android:id="@+id/handleHeightSeek"
@@ -245,7 +255,7 @@
             android:layout_height="wrap_content"
             android:gravity="end"
             android:textSize="13sp"
-            android:textColor="#718096" />
+            android:textColor="?android:attr/textColorSecondary" />
 
         <TextView
             android:layout_width="match_parent"
@@ -253,7 +263,7 @@
             android:layout_marginTop="12dp"
             android:text="@string/handle_width_label"
             android:textSize="14sp"
-            android:textColor="#2D3748" />
+            android:textColor="?android:attr/textColorPrimary" />
 
         <SeekBar
             android:id="@+id/handleWidthSeek"
@@ -267,7 +277,7 @@
             android:layout_height="wrap_content"
             android:gravity="end"
             android:textSize="13sp"
-            android:textColor="#718096" />
+            android:textColor="?android:attr/textColorSecondary" />
 
         <TextView
             android:layout_width="match_parent"
@@ -275,7 +285,7 @@
             android:layout_marginTop="12dp"
             android:text="@string/handle_pos_label"
             android:textSize="14sp"
-            android:textColor="#2D3748" />
+            android:textColor="?android:attr/textColorPrimary" />
 
         <SeekBar
             android:id="@+id/handlePosSeek"
@@ -289,7 +299,7 @@
             android:layout_height="wrap_content"
             android:gravity="end"
             android:textSize="13sp"
-            android:textColor="#718096" />
+            android:textColor="?android:attr/textColorSecondary" />
 
         <Button
             android:id="@+id/saveButton"
@@ -314,7 +324,7 @@
             android:layout_marginTop="28dp"
             android:text="@string/overlay_hint"
             android:textSize="13sp"
-            android:textColor="#718096" />
+            android:textColor="?android:attr/textColorSecondary" />
 
         <Button
             android:id="@+id/overlayButton"
