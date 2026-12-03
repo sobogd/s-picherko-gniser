@@ -179,7 +179,7 @@ class OverlayRecognitionController(
                         } else {
                             lastText = text
                             button.setDone(text, AppPrefs.isLlmConfigured(context))
-                            onStatus("Готово — нажмите «Вставить»")
+                            onStatus("Готово")
                         }
                     }
                 }

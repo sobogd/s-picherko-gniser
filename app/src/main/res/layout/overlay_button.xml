@@ -51,74 +51,7 @@
         </LinearLayout>
 
         <LinearLayout
-            android:id="@+id/overlayActive"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:gravity="center"
-            android:padding="20dp"
-            android:visibility="gone">
-
-            <LinearLayout
-                android:id="@+id/overlayRecordingRow"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:gravity="center">
-
-                <TextView
-                    android:id="@+id/overlayStatus"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginLeft="12dp"
-                    android:text="Записываю…"
-                    android:textSize="17sp"
-                    android:textColor="#FFFFFF"
-                    android:maxLines="3"
-                    android:layout_gravity="center" />
-            </LinearLayout>
-
-            <LinearLayout
-                android:id="@+id/overlayActionRow"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:gravity="center"
-                android:layout_marginTop="14dp">
-
-                <Button
-                    android:id="@+id/overlayActionButton"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Стоп"
-                    android:textSize="15sp"
-                    android:textColor="#C53030"
-                    android:background="@drawable/overlay_action_btn"
-                    android:paddingLeft="22dp"
-                    android:paddingRight="22dp"
-                    android:paddingTop="9dp"
-                    android:paddingBottom="9dp"
-                    android:visibility="gone" />
-
-                <Button
-                    android:id="@+id/overlayImproveButton"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginLeft="10dp"
-                    android:text="Улучшить"
-                    android:textSize="15sp"
-                    android:textColor="#2B6CB0"
-                    android:background="@drawable/overlay_action_btn"
-                    android:paddingLeft="22dp"
-                    android:paddingRight="22dp"
-                    android:paddingTop="9dp"
-                    android:paddingBottom="9dp"
-                    android:visibility="gone" />
-            </LinearLayout>
-        </LinearLayout>
-
-        <LinearLayout
-            android:id="@+id/overlayRecording"
+            android:id="@+id/overlayFullRow"
             android:layout_width="match_parent"
             android:layout_height="120dp"
             android:orientation="horizontal"
@@ -131,36 +64,56 @@
                 android:id="@+id/overlayDot"
                 android:layout_width="14dp"
                 android:layout_height="14dp"
-                android:background="@drawable/overlay_dot_recording" />
+                android:background="@drawable/overlay_dot_recording"
+                android:visibility="gone" />
 
-            <TextView
-                android:id="@+id/overlayRecStatus"
+            <ScrollView
                 android:layout_width="0dp"
+                android:layout_height="match_parent"
                 android:layout_weight="1"
-                android:layout_height="wrap_content"
                 android:layout_marginLeft="12dp"
-                android:text="Записываю…"
-                android:textSize="17sp"
-                android:textColor="#FFFFFF"
-                android:maxLines="2"
-                android:ellipsize="end" />
+                android:fillViewport="false"
+                android:scrollbars="vertical">
+
+                <TextView
+                    android:id="@+id/overlayRecStatus"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Записываю…"
+                    android:textSize="17sp"
+                    android:lineSpacingExtra="4dp"
+                    android:textColor="#FFFFFF" />
+            </ScrollView>
+
+            <ImageView
+                android:id="@+id/overlayImproveIcon"
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:layout_marginLeft="8dp"
+                android:padding="10dp"
+                android:src="@drawable/ic_improve"
+                android:contentDescription="Улучшить текст"
+                android:visibility="gone" />
 
             <ImageView
                 android:id="@+id/overlayCheckButton"
                 android:layout_width="44dp"
                 android:layout_height="44dp"
+                android:layout_marginLeft="8dp"
                 android:padding="10dp"
                 android:src="@drawable/ic_check"
-                android:contentDescription="Завершить запись" />
+                android:contentDescription="Завершить"
+                android:visibility="gone" />
 
             <ImageView
-                android:id="@+id/overlayCloseRecording"
+                android:id="@+id/overlayCloseFull"
                 android:layout_width="44dp"
                 android:layout_height="44dp"
                 android:layout_marginLeft="8dp"
                 android:padding="10dp"
                 android:src="@drawable/ic_close"
-                android:contentDescription="Отменить запись" />
+                android:contentDescription="Отменить запись"
+                android:visibility="gone" />
         </LinearLayout>
 
     </FrameLayout>
