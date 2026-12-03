@@ -5,6 +5,7 @@ import android.content.res.Configuration
 import android.graphics.Color
 import android.graphics.PixelFormat
 import android.graphics.drawable.ColorDrawable
+import android.graphics.drawable.GradientDrawable
 import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.MotionEvent
@@ -113,6 +114,16 @@ class FloatingOverlayButton(
 
     private fun textColor(): Int = if (isNight()) Color.rgb(232, 232, 232) else Color.rgb(28, 28, 30)
 
+    private fun idleBackground(): GradientDrawable {
+        val c = textColor()
+        val d = GradientDrawable()
+        d.shape = GradientDrawable.RECTANGLE
+        d.setColor(Color.argb(170, Color.red(c), Color.green(c), Color.blue(c)))
+        val r = dpToPx(14f)
+        d.setCornerRadii(floatArrayOf(r, r, 0f, 0f, 0f, 0f, r, r))
+        return d
+    }
+
     private fun applyStateAndUpdateLayout() {
         applyState()
         view?.let {
@@ -141,7 +152,7 @@ class FloatingOverlayButton(
                 dot.visibility = View.GONE
                 params.width = touchWidth()
                 root.setPadding(touchWidth() - collapsedWidth(), 0, 0, 0)
-                visual.background = ColorDrawable(textColor())
+                visual.background = idleBackground()
             }
             State.RECORDING -> {
                 setFullRow(visual, root)
