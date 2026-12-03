@@ -244,9 +244,10 @@ class FloatingOverlayButton(
     }
 
     private fun applyHandleGeometry() {
-        val idle = view?.findViewById<View>(R.id.overlayIdle) ?: return
+        val root = view ?: return
         val h = dpToPx(AppPrefs.handleHeight(context).toFloat()).toInt()
-        idle.layoutParams?.let { it.height = h }
+        root.findViewById<View>(R.id.overlayIdle)?.layoutParams?.let { it.height = h }
+        root.findViewById<View>(R.id.overlayFullRow)?.layoutParams?.let { it.height = h }
         val screenH = context.resources.displayMetrics.heightPixels
         val pos = AppPrefs.handlePos(context) / 100f
         params.y = ((screenH - h) * pos).toInt().coerceAtLeast(0)
