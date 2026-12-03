@@ -43,7 +43,7 @@
             android:inputType="text"
             android:hint="46.225.143.221"
             android:textColor="#1A202C"
-            android:background="#FFFFFF" />
+            android:background="?android:attr/colorBackground" />
 
         <TextView
             android:layout_width="match_parent"
@@ -61,7 +61,7 @@
             android:inputType="number"
             android:hint="6001"
             android:textColor="#1A202C"
-            android:background="#FFFFFF" />
+            android:background="?android:attr/colorBackground" />
 
         <TextView
             android:layout_width="match_parent"
@@ -79,7 +79,7 @@
             android:inputType="textPassword"
             android:hint="••••••••"
             android:textColor="#1A202C"
-            android:background="#FFFFFF" />
+            android:background="?android:attr/colorBackground" />
 
         <TextView
             android:layout_width="match_parent"
@@ -97,7 +97,7 @@
             android:inputType="text"
             android:hint="по умолчанию — сервер"
             android:textColor="#1A202C"
-            android:background="#FFFFFF" />
+            android:background="?android:attr/colorBackground" />
 
         <TextView
             android:layout_width="match_parent"
@@ -115,7 +115,7 @@
             android:inputType="text"
             android:hint="ru"
             android:textColor="#1A202C"
-            android:background="#FFFFFF" />
+            android:background="?android:attr/colorBackground" />
 
         <TextView
             android:layout_width="match_parent"
@@ -142,7 +142,7 @@
             android:inputType="text"
             android:hint="по умолчанию — тот же, что сервер"
             android:textColor="#1A202C"
-            android:background="#FFFFFF" />
+            android:background="?android:attr/colorBackground" />
 
         <TextView
             android:layout_width="match_parent"
@@ -160,7 +160,7 @@
             android:inputType="number"
             android:hint="по умолчанию — тот же, что сервер"
             android:textColor="#1A202C"
-            android:background="#FFFFFF" />
+            android:background="?android:attr/colorBackground" />
 
         <TextView
             android:layout_width="match_parent"
@@ -177,7 +177,7 @@
             android:layout_marginTop="6dp"
             android:inputType="text"
             android:textColor="#1A202C"
-            android:background="#FFFFFF" />
+            android:background="?android:attr/colorBackground" />
 
         <TextView
             android:layout_width="match_parent"
@@ -195,7 +195,7 @@
             android:inputType="text"
             android:hint="по умолчанию — сервер"
             android:textColor="#1A202C"
-            android:background="#FFFFFF" />
+            android:background="?android:attr/colorBackground" />
 
         <TextView
             android:layout_width="match_parent"
@@ -214,7 +214,7 @@
             android:minLines="4"
             android:gravity="top|start"
             android:textColor="#1A202C"
-            android:background="#FFFFFF" />
+            android:background="?android:attr/colorBackground" />
 
         <TextView
             android:layout_width="match_parent"

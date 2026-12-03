@@ -155,9 +155,11 @@ class FloatingOverlayButton(
                 dot.visibility = View.GONE
                 params.width = if (expanded) screenWidth() else touchWidth()
                 root.setPadding(if (expanded) 0 else touchWidth() - collapsedWidth(), 0, 0, 0)
-                micIcon.setColorFilter(textColor())
-                barLabel.setTextColor(textColor())
-                closeButton.setColorFilter(textColor())
+                visual.background = ColorDrawable(textColor())
+                val inverse = surfaceColor()
+                micIcon.setColorFilter(inverse)
+                barLabel.setTextColor(inverse)
+                closeButton.setColorFilter(inverse)
             }
             State.RECORDING -> {
                 setFullRow(visual, root)
