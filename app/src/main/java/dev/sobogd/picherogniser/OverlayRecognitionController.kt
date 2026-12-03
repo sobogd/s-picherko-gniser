@@ -52,6 +52,21 @@ class OverlayRecognitionController(
 
     fun isActive(): Boolean = active
 
+    fun onThemeChanged() {
+        if (recording) {
+            recording = false
+            Thread {
+                try {
+                    recorder.cancel()
+                } catch (_: Exception) {}
+            }.start()
+        }
+        if (active) {
+            button.hide()
+            button.show()
+        }
+    }
+
     private fun onButtonTap() {
         when {
             recognizing || improving -> return

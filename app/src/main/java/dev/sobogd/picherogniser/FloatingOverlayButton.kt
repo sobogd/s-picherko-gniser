@@ -1,9 +1,10 @@
 package dev.sobogd.picherogniser
 
 import android.content.Context
+import android.content.res.Configuration
+import android.graphics.Color
 import android.graphics.PixelFormat
 import android.graphics.drawable.ColorDrawable
-import android.util.TypedValue
 import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.MotionEvent
@@ -109,16 +110,14 @@ class FloatingOverlayButton(
 
     fun currentState(): State = state
 
-    private fun resolveAttr(attr: Int): Int {
-        val themed = android.view.ContextThemeWrapper(context, R.style.Theme_Picherogniser)
-        val tv = TypedValue()
-        themed.theme.resolveAttribute(attr, tv, true)
-        return tv.data
+    private fun isNight(): Boolean {
+        val night = context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK
+        return night == Configuration.UI_MODE_NIGHT_YES
     }
 
-    private fun surfaceColor(): Int = resolveAttr(android.R.attr.colorBackground)
+    private fun surfaceColor(): Int = if (isNight()) Color.rgb(18, 18, 18) else Color.rgb(244, 245, 249)
 
-    private fun textColor(): Int = resolveAttr(android.R.attr.textColorPrimary)
+    private fun textColor(): Int = if (isNight()) Color.rgb(232, 232, 232) else Color.rgb(28, 28, 30)
 
     private fun applyStateAndUpdateLayout() {
         applyState()
