@@ -17,6 +17,9 @@ object AppPrefs {
     private const val KEY_LLM_TOKEN = "llm_token"
     private const val KEY_LLM_MODEL = "llm_model"
     private const val KEY_LLM_PROMPT = "llm_prompt"
+    private const val KEY_HANDLE_HEIGHT = "handle_height"
+    private const val KEY_HANDLE_WIDTH = "handle_width"
+    private const val KEY_HANDLE_POS = "handle_pos"
 
     const val DEFAULT_HOST = "46.225.143.221"
     const val DEFAULT_PORT = 6002
@@ -112,6 +115,43 @@ object AppPrefs {
 
     fun setLlmModel(context: Context, value: String) {
         prefs(context).edit().putString(KEY_LLM_MODEL, value.trim()).apply()
+    }
+
+    const val DEFAULT_HANDLE_HEIGHT = 120
+    const val MIN_HANDLE_HEIGHT = 48
+    const val MAX_HANDLE_HEIGHT = 400
+
+    const val DEFAULT_HANDLE_WIDTH = 6
+    const val MIN_HANDLE_WIDTH = 4
+    const val MAX_HANDLE_WIDTH = 24
+
+    const val DEFAULT_HANDLE_POS = 50
+
+    fun handleHeight(context: Context): Int {
+        return (prefs(context).getString(KEY_HANDLE_HEIGHT, DEFAULT_HANDLE_HEIGHT.toString())?.toIntOrNull() ?: DEFAULT_HANDLE_HEIGHT)
+            .coerceIn(MIN_HANDLE_HEIGHT, MAX_HANDLE_HEIGHT)
+    }
+
+    fun setHandleHeight(context: Context, value: Int) {
+        prefs(context).edit().putString(KEY_HANDLE_HEIGHT, value.coerceIn(MIN_HANDLE_HEIGHT, MAX_HANDLE_HEIGHT).toString()).apply()
+    }
+
+    fun handleWidth(context: Context): Int {
+        return (prefs(context).getString(KEY_HANDLE_WIDTH, DEFAULT_HANDLE_WIDTH.toString())?.toIntOrNull() ?: DEFAULT_HANDLE_WIDTH)
+            .coerceIn(MIN_HANDLE_WIDTH, MAX_HANDLE_WIDTH)
+    }
+
+    fun setHandleWidth(context: Context, value: Int) {
+        prefs(context).edit().putString(KEY_HANDLE_WIDTH, value.coerceIn(MIN_HANDLE_WIDTH, MAX_HANDLE_WIDTH).toString()).apply()
+    }
+
+    fun handlePos(context: Context): Int {
+        return (prefs(context).getString(KEY_HANDLE_POS, DEFAULT_HANDLE_POS.toString())?.toIntOrNull() ?: DEFAULT_HANDLE_POS)
+            .coerceIn(0, 100)
+    }
+
+    fun setHandlePos(context: Context, value: Int) {
+        prefs(context).edit().putString(KEY_HANDLE_POS, value.coerceIn(0, 100).toString()).apply()
     }
 
     fun llmPrompt(context: Context): String {

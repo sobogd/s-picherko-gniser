@@ -19,6 +19,10 @@
     <string name="llm_token_label">Токен LLM (Bearer)</string>
     <string name="llm_model_label">Модель LLM (необязательно)</string>
     <string name="llm_prompt_label">Промпт для улучшения</string>
+    <string name="overlay_button_section">Плавающая кнопка</string>
+    <string name="handle_height_label">Высота ползунка для тяги (dp)</string>
+    <string name="handle_width_label">Ширина свёрнутого ползунка (dp)</string>
+    <string name="handle_pos_label">Позиция по высоте экрана (%)</string>
     <string name="save">Сохранить</string>
     <string name="saved">Сохранено</string>
     <string name="hint_settings">Токен хранится зашифровано в приложении. Адрес, порт, токен, модель и язык можно изменить. Модель можно оставить пустой — тогда её выбирает сервер.</string>
@@ -26,6 +30,6 @@
     <string name="accessibility_description">Говори — кнопка поверх экрана для голосового ввода</string>
     <string name="overlay_enable">Включить кнопку поверх экрана</string>
     <string name="overlay_disable">Выключить кнопку</string>
-    <string name="overlay_hint">Кнопка прикреплена к правому краю, по центру по высоте. Свайпните влево — кнопка расширится и появится иконка. Отпустите палец — запись начнётся. Свайп обратно вправо — кнопка сожмётся, запись отменится. В режиме записи нажмите «Стоп».</string>
+    <string name="overlay_hint">Кнопка прикреплена к правому краю, по центру по высоте. Свайпните влево — запись начнётся сразу, кнопка станет красной. Галочка завершает запись и распознаёт, крестик отменяет запись.</string>
     <string name="overlay_active">Активна</string>
 </resources>

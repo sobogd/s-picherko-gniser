@@ -9,6 +9,7 @@ import android.os.Looper
 import android.provider.Settings
 import android.widget.Button
 import android.widget.EditText
+import android.widget.SeekBar
 import android.widget.TextView
 import android.content.Intent
 import android.net.Uri
@@ -25,6 +26,12 @@ class SettingsActivity : Activity() {
     private lateinit var llmTokenField: EditText
     private lateinit var llmModelField: EditText
     private lateinit var llmPromptField: EditText
+    private lateinit var handleHeightSeek: SeekBar
+    private lateinit var handleHeightValue: TextView
+    private lateinit var handleWidthSeek: SeekBar
+    private lateinit var handleWidthValue: TextView
+    private lateinit var handlePosSeek: SeekBar
+    private lateinit var handlePosValue: TextView
     private lateinit var savedLabel: TextView
     private lateinit var overlayButton: Button
     private lateinit var overlayLabel: TextView
@@ -56,6 +63,44 @@ class SettingsActivity : Activity() {
         llmTokenField.setText(AppPrefs.llmToken(this))
         llmModelField.setText(AppPrefs.llmModel(this))
         llmPromptField.setText(AppPrefs.llmPrompt(this))
+        handleHeightSeek = findViewById(R.id.handleHeightSeek)
+        handleHeightValue = findViewById(R.id.handleHeightValue)
+        handleWidthSeek = findViewById(R.id.handleWidthSeek)
+        handleWidthValue = findViewById(R.id.handleWidthValue)
+        handlePosSeek = findViewById(R.id.handlePosSeek)
+        handlePosValue = findViewById(R.id.handlePosValue)
+
+        handleHeightSeek.max = AppPrefs.MAX_HANDLE_HEIGHT - AppPrefs.MIN_HANDLE_HEIGHT
+        handleHeightSeek.progress = AppPrefs.handleHeight(this) - AppPrefs.MIN_HANDLE_HEIGHT
+        handleWidthSeek.max = AppPrefs.MAX_HANDLE_WIDTH - AppPrefs.MIN_HANDLE_WIDTH
+        handleWidthSeek.progress = AppPrefs.handleWidth(this) - AppPrefs.MIN_HANDLE_WIDTH
+        handlePosSeek.max = 100
+        handlePosSeek.progress = AppPrefs.handlePos(this)
+
+        handleHeightValue.text = "${AppPrefs.handleHeight(this)} dp"
+        handleHeightSeek.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+            override fun onProgressChanged(sb: SeekBar?, p: Int, fromUser: Boolean) {
+                handleHeightValue.text = "${p + AppPrefs.MIN_HANDLE_HEIGHT} dp"
+            }
+            override fun onStartTrackingTouch(sb: SeekBar?) {}
+            override fun onStopTrackingTouch(sb: SeekBar?) {}
+        })
+        handleWidthValue.text = "${AppPrefs.handleWidth(this)} dp"
+        handleWidthSeek.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+            override fun onProgressChanged(sb: SeekBar?, p: Int, fromUser: Boolean) {
+                handleWidthValue.text = "${p + AppPrefs.MIN_HANDLE_WIDTH} dp"
+            }
+            override fun onStartTrackingTouch(sb: SeekBar?) {}
+            override fun onStopTrackingTouch(sb: SeekBar?) {}
+        })
+        handlePosValue.text = "${AppPrefs.handlePos(this)}%"
+        handlePosSeek.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+            override fun onProgressChanged(sb: SeekBar?, p: Int, fromUser: Boolean) {
+                handlePosValue.text = "$p%"
+            }
+            override fun onStartTrackingTouch(sb: SeekBar?) {}
+            override fun onStopTrackingTouch(sb: SeekBar?) {}
+        })
 
         findViewById<Button>(R.id.saveButton).setOnClickListener { save() }
 
@@ -133,6 +178,10 @@ class SettingsActivity : Activity() {
         AppPrefs.setLlmToken(this, llmTokenField.text.toString())
         AppPrefs.setLlmModel(this, llmModelField.text.toString())
         AppPrefs.setLlmPrompt(this, llmPromptField.text.toString())
+
+        AppPrefs.setHandleHeight(this, handleHeightSeek.progress + AppPrefs.MIN_HANDLE_HEIGHT)
+        AppPrefs.setHandleWidth(this, handleWidthSeek.progress + AppPrefs.MIN_HANDLE_WIDTH)
+        AppPrefs.setHandlePos(this, handlePosSeek.progress)
         showSaved()
     }
 

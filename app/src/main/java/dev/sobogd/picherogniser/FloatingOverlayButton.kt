@@ -19,7 +19,8 @@ class FloatingOverlayButton(
     private val context: Context,
     private val onTap: () -> Unit,
     private val onInsert: () -> Unit = {},
-    private val onImprove: () -> Unit = {}
+    private val onImprove: () -> Unit = {},
+    private val onCancel: () -> Unit = {}
 ) {
     private val windowManager = context.getSystemService(Context.WINDOW_SERVICE) as WindowManager
     private val params = WindowManager.LayoutParams()
@@ -40,7 +41,7 @@ class FloatingOverlayButton(
         params.type = WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
         params.format = PixelFormat.TRANSLUCENT
         params.flags = WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE
-        params.gravity = Gravity.CENTER_VERTICAL or Gravity.END
+        params.gravity = Gravity.TOP or Gravity.END
         params.width = WindowManager.LayoutParams.WRAP_CONTENT
         params.height = WindowManager.LayoutParams.WRAP_CONTENT
         params.x = 0
@@ -61,6 +62,7 @@ class FloatingOverlayButton(
             if (state == State.DONE) onImprove()
         }
         setupSwipeGesture()
+        applyHandleGeometry()
         applyState()
         try {
             windowManager.addView(view, params)
@@ -82,13 +84,14 @@ class FloatingOverlayButton(
         state = State.IDLE
         expanded = false
         resetSwipe()
+        applyHandleGeometry()
         applyStateAndUpdateLayout()
     }
 
     fun setRecording() {
         state = State.RECORDING
         applyStateAndUpdateLayout()
-        statusText().text = "Записываю…"
+        recStatusText().text = "Записываю…"
         startPulse()
     }
 
@@ -141,6 +144,9 @@ class FloatingOverlayButton(
         val micIcon = root.findViewById<ImageView>(R.id.overlayMicIcon)
         val barLabel = root.findViewById<TextView>(R.id.overlayBarLabel)
         val closeButton = root.findViewById<ImageView>(R.id.overlayCloseButton)
+        val recordingRow = root.findViewById<View>(R.id.overlayRecording)
+        val checkButton = root.findViewById<ImageView>(R.id.overlayCheckButton)
+        val closeRecording = root.findViewById<ImageView>(R.id.overlayCloseRecording)
 
         idle.visibility = View.GONE
         active.visibility = View.VISIBLE
@@ -149,6 +155,7 @@ class FloatingOverlayButton(
             State.IDLE -> {
                 idle.visibility = View.VISIBLE
                 active.visibility = View.GONE
+                recordingRow.visibility = View.GONE
                 dot.visibility = View.GONE
                 actionButton.visibility = View.GONE
                 improveButton.visibility = View.GONE
@@ -161,19 +168,23 @@ class FloatingOverlayButton(
                 closeButton.setColorFilter(accent)
             }
             State.RECORDING -> {
-                params.width = WindowManager.LayoutParams.WRAP_CONTENT
+                params.width = screenWidth()
                 root.setPadding(0, 0, 0, 0)
                 visual.setBackgroundResource(R.drawable.overlay_button_active_bg_recording)
+                idle.visibility = View.GONE
+                active.visibility = View.GONE
+                recordingRow.visibility = View.VISIBLE
                 dot.visibility = View.VISIBLE
-                actionButton.visibility = View.VISIBLE
-                actionButton.text = "Стоп"
-                actionButton.setTextColor(Color.rgb(197, 48, 48))
+                actionButton.visibility = View.GONE
                 improveButton.visibility = View.GONE
+                checkButton.setColorFilter(Color.WHITE)
+                closeRecording.setColorFilter(Color.WHITE)
             }
             State.RECOGNIZING -> {
                 params.width = WindowManager.LayoutParams.WRAP_CONTENT
                 root.setPadding(0, 0, 0, 0)
                 visual.setBackgroundResource(R.drawable.overlay_button_active_bg)
+                recordingRow.visibility = View.GONE
                 dot.visibility = View.GONE
                 actionButton.visibility = View.GONE
                 improveButton.visibility = View.GONE
@@ -182,6 +193,7 @@ class FloatingOverlayButton(
                 params.width = WindowManager.LayoutParams.WRAP_CONTENT
                 root.setPadding(0, 0, 0, 0)
                 visual.setBackgroundResource(R.drawable.overlay_button_active_bg_done)
+                recordingRow.visibility = View.GONE
                 dot.visibility = View.GONE
                 actionButton.visibility = View.VISIBLE
                 actionButton.text = "Вставить"
@@ -192,6 +204,7 @@ class FloatingOverlayButton(
                 params.width = WindowManager.LayoutParams.WRAP_CONTENT
                 root.setPadding(0, 0, 0, 0)
                 visual.setBackgroundResource(R.drawable.overlay_button_active_bg_error)
+                recordingRow.visibility = View.GONE
                 dot.visibility = View.GONE
                 actionButton.visibility = View.GONE
                 improveButton.visibility = View.GONE
@@ -201,6 +214,10 @@ class FloatingOverlayButton(
 
     private fun statusText(): TextView {
         return view?.findViewById(R.id.overlayStatus) ?: TextView(context)
+    }
+
+    private fun recStatusText(): TextView {
+        return view?.findViewById(R.id.overlayRecStatus) ?: TextView(context)
     }
 
     private fun applyPillBackground(solid: Boolean) {
@@ -246,11 +263,23 @@ class FloatingOverlayButton(
         return x >= loc[0] && x < loc[0] + button.width && y >= loc[1] && y < loc[1] + button.height
     }
 
+    private fun applyHandleGeometry() {
+        val idle = view?.findViewById<View>(R.id.overlayIdle) ?: return
+        val h = dpToPx(AppPrefs.handleHeight(context).toFloat()).toInt()
+        idle.layoutParams?.let { it.height = h }
+        val screenH = context.resources.displayMetrics.heightPixels
+        val pos = AppPrefs.handlePos(context) / 100f
+        params.y = ((screenH - h) * pos).toInt().coerceAtLeast(0)
+        try {
+            view?.let { windowManager.updateViewLayout(it, params) }
+        } catch (_: Exception) {}
+    }
+
     private fun dpToPx(dp: Float): Float = dp * context.resources.displayMetrics.density
 
     private fun screenWidth(): Int = context.resources.displayMetrics.widthPixels
 
-    private fun collapsedWidth(): Int = dpToPx(6f).toInt()
+    private fun collapsedWidth(): Int = dpToPx(AppPrefs.handleWidth(context).toFloat()).toInt()
 
     private fun touchWidth(): Int = dpToPx(32f).toInt()
 
@@ -258,6 +287,7 @@ class FloatingOverlayButton(
         val actionButton = view?.findViewById<Button>(R.id.overlayActionButton)
         val improveButton = view?.findViewById<Button>(R.id.overlayImproveButton)
         val closeButton = view?.findViewById<ImageView>(R.id.overlayCloseButton)
+        val closeRecording = view?.findViewById<ImageView>(R.id.overlayCloseRecording)
         view?.setOnTouchListener(object : OnTouchListener {
             override fun onTouch(v: View?, event: MotionEvent?): Boolean {
                 event ?: return false
@@ -265,7 +295,13 @@ class FloatingOverlayButton(
                     (inButtonBounds(event, actionButton) || inButtonBounds(event, improveButton))
                 ) return false
                 if (state != State.IDLE) {
-                    if (event.action == MotionEvent.ACTION_UP) onTap()
+                    if (event.action == MotionEvent.ACTION_UP) {
+                        if (state == State.RECORDING && inButtonBounds(event, closeRecording)) {
+                            onCancel()
+                        } else {
+                            onTap()
+                        }
+                    }
                     return true
                 }
                 when (event.action) {
@@ -301,6 +337,7 @@ class FloatingOverlayButton(
                         if (swipeProgress > 0.35f) {
                             setSwipeProgress(1f)
                             expanded = true
+                            onTap()
                         } else {
                             resetSwipe()
                             expanded = false

@@ -23,7 +23,8 @@ class OverlayRecognitionController(
         context,
         onTap = { onButtonTap() },
         onInsert = { onInsert() },
-        onImprove = { onImprove() }
+        onImprove = { onImprove() },
+        onCancel = { onCancelRecording() }
     )
 
     fun show() {
@@ -60,6 +61,19 @@ class OverlayRecognitionController(
                 else button.setDone(lastText, AppPrefs.isLlmConfigured(context))
             else -> startRecording()
         }
+    }
+
+    private fun onCancelRecording() {
+        if (recording) {
+            recording = false
+            Thread {
+                try {
+                    recorder.cancel()
+                } catch (_: Exception) {}
+            }.start()
+        }
+        button.setIdle()
+        onStatus("Запись отменена")
     }
 
     private fun resetToIdle() {
