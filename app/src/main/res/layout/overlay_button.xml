@@ -84,53 +84,6 @@
                     android:contentDescription="Закрыть"
                     android:visibility="gone" />
             </LinearLayout>
-
-            <LinearLayout
-                android:id="@+id/overlayEditPanel"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:gravity="center_vertical"
-                android:paddingLeft="16dp"
-                android:paddingRight="8dp"
-                android:paddingTop="2dp"
-                android:paddingBottom="6dp"
-                android:visibility="gone">
-
-                <EditText
-                    android:id="@+id/overlayWordInput"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:background="@android:color/transparent"
-                    android:gravity="center_vertical"
-                    android:imeOptions="actionDone"
-                    android:inputType="text"
-                    android:maxLines="1"
-                    android:minHeight="40dp"
-                    android:paddingLeft="10dp"
-                    android:paddingRight="10dp"
-                    android:textColor="#FFFFFF"
-                    android:textSize="15sp" />
-
-                <ImageView
-                    android:id="@+id/overlayWordOkButton"
-                    android:layout_width="44dp"
-                    android:layout_height="44dp"
-                    android:layout_marginLeft="8dp"
-                    android:padding="10dp"
-                    android:src="@drawable/ic_check"
-                    android:contentDescription="Сохранить слово" />
-
-                <ImageView
-                    android:id="@+id/overlayWordCancelButton"
-                    android:layout_width="44dp"
-                    android:layout_height="44dp"
-                    android:layout_marginLeft="8dp"
-                    android:padding="10dp"
-                    android:src="@drawable/ic_close"
-                    android:contentDescription="Отменить правку" />
-            </LinearLayout>
         </LinearLayout>
 
         <View

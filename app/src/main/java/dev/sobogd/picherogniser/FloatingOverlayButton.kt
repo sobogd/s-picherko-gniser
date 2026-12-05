@@ -22,12 +22,13 @@ import android.animation.AnimatorListenerAdapter
 import android.animation.ValueAnimator
 import android.os.Handler
 import android.os.Looper
-import android.text.Spannable
-import android.text.SpannableStringBuilder
-import android.text.style.BackgroundColorSpan
+import android.text.Editable
+import android.text.InputType
+import android.text.TextWatcher
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
 import android.widget.EditText
+import android.widget.FrameLayout
 import kotlin.math.abs
 
 class FloatingOverlayButton(
@@ -50,7 +51,8 @@ class FloatingOverlayButton(
     private var editing = false
     private var editStart = -1
     private var editEnd = -1
-    private var doneText = ""
+    private var inlineInput: EditText? = null
+    private var inlineMinWidth = 0
     private var textDownX = 0f
     private var textDownY = 0f
     private val imm by lazy { context.getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager }
@@ -123,7 +125,6 @@ class FloatingOverlayButton(
         stopPulse()
         exitEditMode()
         state = State.DONE
-        doneText = text
         applyStateAndUpdateLayout()
         recStatusText().text = text
         fitResultHeight()
@@ -344,6 +345,8 @@ class FloatingOverlayButton(
 
     private fun screenWidth(): Int = context.resources.displayMetrics.widthPixels
 
+    private fun screenHeight(): Int = context.resources.displayMetrics.heightPixels
+
     private fun collapsedWidth(): Int = dpToPx(AppPrefs.handleWidth(context).toFloat()).toInt()
 
     private fun touchWidth(): Int = dpToPx(32f).toInt()
@@ -354,25 +357,20 @@ class FloatingOverlayButton(
     }
 
     private fun handleTouch(event: MotionEvent) {
+        if (event.action == MotionEvent.ACTION_OUTSIDE) {
+            if (editing && event.rawY <= screenHeight() - dpToPx(300f)) cancelInlineEdit()
+            return
+        }
         if (state != State.IDLE) {
             if (event.action == MotionEvent.ACTION_UP) {
                 when {
+                    state == State.DONE && editing -> cancelInlineEdit()
                     inButtonBounds(event, closeButtonRef()) -> onClose()
                     else -> when (state) {
                         State.RECORDING -> onTap()
-                        State.DONE -> {
-                            if (editing) {
-                                when {
-                                    inButtonBounds(event, wordOkRef()) -> applyWordEdit()
-                                    inButtonBounds(event, wordCancelRef()) -> {
-                                        exitEditMode()
-                                        fitResultHeight()
-                                    }
-                                }
-                            } else when {
-                                inButtonBounds(event, checkButtonRef()) -> onInsert()
-                                inButtonBounds(event, reRecordIconRef()) -> onReRecord()
-                            }
+                        State.DONE -> when {
+                            inButtonBounds(event, checkButtonRef()) -> onInsert()
+                            inButtonBounds(event, reRecordIconRef()) -> onReRecord()
                         }
                         State.ERROR -> onRetry()
                         else -> {}
@@ -396,46 +394,78 @@ class FloatingOverlayButton(
 
     private fun closeButtonRef(): ImageView? = view?.findViewById(R.id.overlayCloseButton)
 
-    private fun wordInputRef(): EditText? = view?.findViewById(R.id.overlayWordInput)
-
-    private fun wordOkRef(): ImageView? = view?.findViewById(R.id.overlayWordOkButton)
-
-    private fun wordCancelRef(): ImageView? = view?.findViewById(R.id.overlayWordCancelButton)
-
     private fun setupSwipeGesture() {
         view?.setOnTouchListener(touchListener)
         view?.findViewById<View>(R.id.overlayTextScroll)?.setOnTouchListener(touchListener)
     }
 
     private fun setupWordEditing() {
-        view?.findViewById<TextView>(R.id.overlayRecStatus)?.setOnTouchListener { _, event ->
-            when (event.action) {
-                MotionEvent.ACTION_DOWN -> {
-                    textDownX = event.rawX
-                    textDownY = event.rawY
-                }
-                MotionEvent.ACTION_UP -> {
-                    val slop = dpToPx(10f)
-                    if (abs(event.rawX - textDownX) < slop && abs(event.rawY - textDownY) < slop &&
-                        state == State.DONE && !editing) {
-                        selectWordAt(event)
-                    }
-                }
-            }
-            true
-        }
-        view?.findViewById<EditText>(R.id.overlayWordInput)?.setOnEditorActionListener { _, actionId, _ ->
+        val root = view ?: return
+        val visual = root.findViewById<ViewGroup>(R.id.overlayVisual) ?: return
+        val input = EditText(root.context)
+        input.inputType = InputType.TYPE_CLASS_TEXT
+        input.imeOptions = EditorInfo.IME_ACTION_DONE
+        input.maxLines = 1
+        input.setHorizontallyScrolling(true)
+        input.textSize = 15f
+        input.gravity = Gravity.CENTER_VERTICAL
+        input.setPadding(0, 0, 0, 0)
+        input.setTextColor(textColor())
+        input.visibility = View.GONE
+        visual.addView(
+            input,
+            FrameLayout.LayoutParams(FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT)
+        )
+        input.setOnEditorActionListener { _, actionId, _ ->
             if (actionId == EditorInfo.IME_ACTION_DONE || actionId == EditorInfo.IME_ACTION_GO) {
                 applyWordEdit()
                 true
             } else false
         }
+        input.addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
+            override fun afterTextChanged(s: Editable?) { growInlineInput() }
+        })
+        inlineInput = input
+        root.findViewById<TextView>(R.id.overlayRecStatus)?.setOnTouchListener { _, event ->
+            if (editing) {
+                root.findViewById<ScrollView>(R.id.overlayTextScroll)?.requestDisallowInterceptTouchEvent(true)
+                if (event.action == MotionEvent.ACTION_UP) handleEditingTextTap(event)
+                true
+            } else {
+                when (event.action) {
+                    MotionEvent.ACTION_DOWN -> {
+                        textDownX = event.rawX
+                        textDownY = event.rawY
+                    }
+                    MotionEvent.ACTION_UP -> {
+                        val slop = dpToPx(10f)
+                        if (abs(event.rawX - textDownX) < slop && abs(event.rawY - textDownY) < slop &&
+                            state == State.DONE) {
+                            selectWordAt(event)
+                        }
+                    }
+                }
+                true
+            }
+        }
     }
 
-    private fun selectWordAt(event: MotionEvent) {
-        val tv = view?.findViewById<TextView>(R.id.overlayRecStatus) ?: return
-        val layout = tv.layout ?: return
-        if (layout.height <= 0) return
+    private class WordHit(
+        val start: Int,
+        val end: Int,
+        val x0: Float,
+        val width: Int,
+        val yTop: Float,
+        val yBottom: Float,
+        val cursor: Int
+    )
+
+    private fun wordHitAt(event: MotionEvent): WordHit? {
+        val tv = view?.findViewById<TextView>(R.id.overlayRecStatus) ?: return null
+        val layout = tv.layout ?: return null
+        if (layout.height <= 0) return null
         val loc = IntArray(2)
         tv.getLocationOnScreen(loc)
         val xInView = event.rawX - loc[0]
@@ -444,10 +474,10 @@ class FloatingOverlayButton(
             ((tv.height - tv.paddingTop - tv.paddingBottom - layout.height) / 2).coerceAtLeast(0)
         val y = yInView - contentTop
         val slack = dpToPx(6f)
-        if (y < -slack || y > layout.height + slack) return
+        if (y < -slack || y > layout.height + slack) return null
         val line = layout.getLineForVertical(y.coerceIn(0f, (layout.height - 1).toFloat()).toInt())
         val text = tv.text.toString()
-        if (text.isEmpty()) return
+        if (text.isEmpty()) return null
         val offset = layout.getOffsetForHorizontal(line, (xInView - tv.paddingLeft).toFloat())
             .coerceIn(0, text.length)
         var start = offset
@@ -456,39 +486,89 @@ class FloatingOverlayButton(
         while (end < text.length && !text[end].isWhitespace()) end++
         while (start < end && !text[start].isLetterOrDigit()) start++
         while (end > start && !text[end - 1].isLetterOrDigit()) end--
-        if (start >= end) return
-        editStart = start
-        editEnd = end
-        val span = SpannableStringBuilder(text)
-        span.setSpan(BackgroundColorSpan(highlightColor()), start, end, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
-        tv.text = span
-        showEditPanel(text.substring(start, end))
+        if (start >= end) return null
+        val x0 = layout.getPrimaryHorizontal(start)
+        val width = (layout.getPrimaryHorizontal(end) - x0).toInt()
+        return WordHit(
+            start, end, x0, width,
+            (contentTop + layout.getLineTop(line)).toFloat(),
+            (contentTop + layout.getLineBottom(line)).toFloat(),
+            (offset - start).coerceIn(0, end - start)
+        )
     }
 
-    private fun showEditPanel(selectedWord: String) {
+    private fun selectWordAt(event: MotionEvent) {
+        val hit = wordHitAt(event) ?: return
+        editStart = hit.start
+        editEnd = hit.end
+        positionInlineInput(hit)
+        enterInlineEditMode()
+    }
+
+    private fun handleEditingTextTap(event: MotionEvent) {
+        val hit = wordHitAt(event)
+        if (hit != null && (hit.start != editStart || hit.end != editEnd)) {
+            editStart = hit.start
+            editEnd = hit.end
+            positionInlineInput(hit)
+        } else {
+            cancelInlineEdit()
+        }
+    }
+
+    private fun positionInlineInput(hit: WordHit) {
         val root = view ?: return
-        val input = wordInputRef() ?: return
+        val input = inlineInput ?: return
+        val visual = root.findViewById<View>(R.id.overlayVisual) ?: return
+        val tv = root.findViewById<TextView>(R.id.overlayRecStatus) ?: return
+        val tvLoc = IntArray(2)
+        val visLoc = IntArray(2)
+        tv.getLocationOnScreen(tvLoc)
+        visual.getLocationOnScreen(visLoc)
+        val lp = input.layoutParams as FrameLayout.LayoutParams
+        lp.leftMargin = (tvLoc[0] - visLoc[0] + hit.x0).toInt()
+        lp.topMargin = (tvLoc[1] - visLoc[1] + hit.yTop).toInt()
+        lp.height = (hit.yBottom - hit.yTop).toInt().coerceAtLeast(dpToPx(20f).toInt())
+        val minW = dpToPx(48f).toInt()
+        val maxW = (screenWidth() - lp.leftMargin - dpToPx(8f).toInt()).coerceAtLeast(minW)
+        lp.width = hit.width.coerceIn(minW, maxW)
+        inlineMinWidth = lp.width
+        input.layoutParams = lp
+        input.visibility = View.VISIBLE
+        val word = tv.text.toString().substring(hit.start, hit.end)
+        input.setText(word)
+        input.setSelection(hit.cursor.coerceIn(0, word.length))
+    }
+
+    private fun growInlineInput() {
+        val input = inlineInput ?: return
+        val lp = input.layoutParams as? FrameLayout.LayoutParams ?: return
+        val textW = (input.paint.measureText(input.text.toString()) + input.paddingLeft + input.paddingRight).toInt()
+        val maxW = (screenWidth() - lp.leftMargin - dpToPx(8f).toInt()).coerceAtLeast(inlineMinWidth)
+        val w = textW.coerceIn(inlineMinWidth, maxW)
+        if (w != lp.width) {
+            lp.width = w
+            input.requestLayout()
+        }
+    }
+
+    private fun enterInlineEditMode() {
+        val root = view ?: return
         editing = true
         root.findViewById<ImageView>(R.id.overlayReRecordIcon)?.visibility = View.GONE
         root.findViewById<ImageView>(R.id.overlayCheckButton)?.visibility = View.GONE
         closeButtonRef()?.visibility = View.GONE
-        root.findViewById<View>(R.id.overlayEditPanel)?.visibility = View.VISIBLE
-        root.findViewById<View>(R.id.overlayVisual)?.layoutParams?.let {
-            it.height = ViewGroup.LayoutParams.WRAP_CONTENT
-        }
-        input.setHint(selectedWord)
-        val c = textColor()
-        input.setTextColor(c)
-        input.setHintTextColor(Color.argb(120, Color.red(c), Color.green(c), Color.blue(c)))
+        val input = inlineInput ?: return
         val bg = GradientDrawable()
         bg.shape = GradientDrawable.RECTANGLE
-        bg.cornerRadius = dpToPx(8f)
-        val stroke = if (isNight()) Color.argb(90, 255, 255, 255) else Color.argb(90, 0, 0, 0)
+        bg.cornerRadius = dpToPx(4f)
+        bg.setColor(surfaceColor())
+        val stroke = if (isNight()) Color.argb(140, 255, 255, 255) else Color.argb(140, 0, 0, 0)
         bg.setStroke(dpToPx(1f).toInt(), stroke)
         input.background = bg
-        setThemeIcons(wordOkRef(), wordCancelRef())
         params.y = statusBarHeightPx()
-        params.flags = params.flags and WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE.inv()
+        params.flags = (params.flags and WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE.inv()) or
+            WindowManager.LayoutParams.FLAG_WATCH_OUTSIDE_TOUCH
         params.softInputMode = WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE
         try {
             windowManager.updateViewLayout(root, params)
@@ -501,11 +581,16 @@ class FloatingOverlayButton(
 
     private fun applyWordEdit() {
         if (!editing) return
-        val replacement = wordInputRef()?.text?.toString()?.trim() ?: ""
+        val replacement = inlineInput?.text?.toString()?.trim() ?: ""
         val start = editStart
         val end = editEnd
         exitEditMode()
         if (start >= 0 && end > start) onWordReplace(start, end, replacement)
+    }
+
+    private fun cancelInlineEdit() {
+        exitEditMode()
+        fitResultHeight()
     }
 
     private fun exitEditMode() {
@@ -513,15 +598,14 @@ class FloatingOverlayButton(
         editing = false
         editStart = -1
         editEnd = -1
-        view?.let { root ->
-            root.findViewById<View>(R.id.overlayEditPanel)?.visibility = View.GONE
-            wordInputRef()?.let { input ->
-                imm.hideSoftInputFromWindow(input.windowToken, 0)
-                input.setText("")
-            }
-            clearHighlight()
+        inlineInput?.let { input ->
+            imm.hideSoftInputFromWindow(input.windowToken, 0)
+            input.setText("")
+            input.visibility = View.GONE
         }
-        params.flags = params.flags or WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE
+        view?.findViewById<ScrollView>(R.id.overlayTextScroll)?.requestDisallowInterceptTouchEvent(false)
+        params.flags = (params.flags or WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE) and
+            WindowManager.LayoutParams.FLAG_WATCH_OUTSIDE_TOUCH.inv()
         applyState()
         view?.let { v ->
             try {
@@ -530,14 +614,6 @@ class FloatingOverlayButton(
         }
         applyHandleGeometry()
     }
-
-    private fun clearHighlight() {
-        val tv = view?.findViewById<TextView>(R.id.overlayRecStatus) ?: return
-        if (doneText.isNotEmpty()) tv.text = doneText
-    }
-
-    private fun highlightColor(): Int =
-        if (isNight()) Color.argb(120, 33, 150, 243) else Color.argb(120, 255, 193, 7)
 
     private fun statusBarHeightPx(): Int {
         val id = context.resources.getIdentifier("status_bar_height", "dimen", "android")
