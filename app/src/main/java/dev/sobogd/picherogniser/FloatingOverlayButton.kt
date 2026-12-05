@@ -422,7 +422,7 @@ class FloatingOverlayButton(
                     }
                 }
             }
-            false
+            true
         }
         view?.findViewById<EditText>(R.id.overlayWordInput)?.setOnEditorActionListener { _, actionId, _ ->
             if (actionId == EditorInfo.IME_ACTION_DONE || actionId == EditorInfo.IME_ACTION_GO) {
