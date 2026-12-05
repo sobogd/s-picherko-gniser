@@ -8,7 +8,10 @@ import java.net.URL
 class LlmClient(
     private val baseUrl: String,
     private val token: String,
-    private val model: String = ""
+    private val model: String = "",
+    private val temperature: Double? = null,
+    private val topP: Double? = null,
+    private val maxTokens: Int? = null
 ) {
 
     fun improve(
@@ -25,10 +28,13 @@ class LlmClient(
                         "messages",
                         JSONArray().apply {
                             put(JSONObject().put("role", "system").put("content", prompt))
-                            put(JSONObject().put("role", "user").put("content", text))
+                            put(JSONObject().put("role", "user").put("content", "<transcription>" + text + "</transcription>"))
                         }
                     )
                     if (model.isNotBlank()) put("model", model)
+                    if (temperature != null) put("temperature", temperature)
+                    if (topP != null) put("top_p", topP)
+                    if (maxTokens != null) put("max_tokens", maxTokens)
                 }.toString()
 
                 val url = URL("$baseUrl/v1/chat/completions")

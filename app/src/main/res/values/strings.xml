@@ -13,11 +13,16 @@
     <string name="token_label">Токен (Bearer)</string>
     <string name="model_label">Модель (необязательно)</string>
     <string name="language_label">Язык (ISO)</string>
+    <string name="stt_hotwords_label">Ключевые слова для распознавания (через запятую)</string>
+    <string name="stt_max_tokens_label">Максимум токенов распознавания (пусто — не отправлять)</string>
     <string name="llm_section">Улучшение текста (LLM)</string>
     <string name="llm_address_label">Адрес LLM-сервера</string>
     <string name="llm_port_label">Порт LLM</string>
     <string name="llm_token_label">Токен LLM (Bearer)</string>
     <string name="llm_model_label">Модель LLM (необязательно)</string>
+    <string name="llm_temperature_label">Температура LLM (0–2)</string>
+    <string name="llm_top_p_label">top_p LLM (0–1, пусто — не отправлять)</string>
+    <string name="llm_max_tokens_label">Максимум токенов LLM (пусто — не отправлять)</string>
     <string name="llm_prompt_label">Промпт для улучшения</string>
     <string name="overlay_button_section">Плавающая кнопка</string>
     <string name="handle_height_label">Высота ползунка для тяги (dp)</string>

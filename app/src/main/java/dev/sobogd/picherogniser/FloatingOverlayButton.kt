@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.res.Configuration
 import android.graphics.Color
 import android.graphics.PixelFormat
+import android.graphics.Rect
 import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.GradientDrawable
 import android.view.Gravity
@@ -13,23 +14,26 @@ import android.view.View
 import android.view.View.OnTouchListener
 import android.view.WindowManager
 import android.widget.ImageView
+import android.widget.ScrollView
 import android.widget.TextView
+import android.animation.Animator
+import android.animation.AnimatorListenerAdapter
 import android.animation.ValueAnimator
 
 class FloatingOverlayButton(
     private val context: Context,
     private val onTap: () -> Unit,
     private val onInsert: () -> Unit = {},
-    private val onImprove: () -> Unit = {},
     private val onReRecord: () -> Unit = {},
-    private val onCancel: () -> Unit = {}
+    private val onRetry: () -> Unit = {},
+    private val onSwipeBack: () -> Unit = {}
 ) {
     private val windowManager = context.getSystemService(Context.WINDOW_SERVICE) as WindowManager
     private val params = WindowManager.LayoutParams()
     private var view: View? = null
     private var pulseAnimator: ValueAnimator? = null
+    private var clipAnimator: ValueAnimator? = null
     private var swipeStartX = 0f
-    private var canImprove = false
 
     private var state: State = State.IDLE
 
@@ -59,6 +63,8 @@ class FloatingOverlayButton(
 
     fun hide() {
         stopPulse()
+        clipAnimator?.cancel()
+        clipAnimator = null
         view?.let {
             try {
                 windowManager.removeView(it)
@@ -79,6 +85,7 @@ class FloatingOverlayButton(
         applyStateAndUpdateLayout()
         recStatusText().text = "Записываю…"
         startPulse()
+        slideIn()
     }
 
     fun setRecognizing(status: String) {
@@ -86,14 +93,15 @@ class FloatingOverlayButton(
         state = State.RECOGNIZING
         applyStateAndUpdateLayout()
         recStatusText().text = status
+        startPulse()
     }
 
-    fun setDone(text: String, canImprove: Boolean = false) {
+    fun setDone(text: String) {
         stopPulse()
         state = State.DONE
-        this.canImprove = canImprove
         applyStateAndUpdateLayout()
         recStatusText().text = text
+        fitResultHeight()
     }
 
     fun setError(message: String) {
@@ -105,12 +113,50 @@ class FloatingOverlayButton(
 
     fun currentState(): State = state
 
+    private fun slideIn() {
+        animateClip(from = screenWidth().toFloat(), to = handleLeft()) {
+        }
+    }
+
+    fun collapse() {
+        val visual = view?.findViewById<View>(R.id.overlayVisual)
+        if (visual == null) {
+            onSwipeBack()
+            return
+        }
+        animateClip(from = 0f, to = handleLeft()) { onSwipeBack() }
+    }
+
+    private fun handleLeft(): Float = (touchWidth() - collapsedWidth()).toFloat()
+
+    private fun animateClip(from: Float, to: Float, onEnd: () -> Unit) {
+        val visual = view?.findViewById<View>(R.id.overlayVisual) ?: run { onEnd(); return }
+        val w = screenWidth().toFloat()
+        val h = visual.height.toFloat().coerceAtLeast(1f)
+        visual.clipBounds = Rect(from.toInt(), 0, w.toInt(), h.toInt())
+        clipAnimator = ValueAnimator.ofFloat(from, to).apply {
+            duration = 200
+            addUpdateListener {
+                val left = (it.animatedValue as Float).toInt()
+                visual.clipBounds = Rect(left, 0, w.toInt(), h.toInt())
+            }
+            addListener(object : AnimatorListenerAdapter() {
+                override fun onAnimationEnd(animation: Animator) {
+                    visual.clipBounds = null
+                    clipAnimator = null
+                    onEnd()
+                }
+            })
+            start()
+        }
+    }
+
     private fun isNight(): Boolean {
         val night = context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK
         return night == Configuration.UI_MODE_NIGHT_YES
     }
 
-    private fun surfaceColor(): Int = if (isNight()) Color.rgb(18, 18, 18) else Color.rgb(244, 245, 249)
+    private fun surfaceColor(): Int = if (isNight()) Color.argb(240, 18, 18, 18) else Color.argb(240, 244, 245, 249)
 
     private fun textColor(): Int = if (isNight()) Color.rgb(232, 232, 232) else Color.rgb(28, 28, 30)
 
@@ -118,7 +164,7 @@ class FloatingOverlayButton(
         val c = textColor()
         val d = GradientDrawable()
         d.shape = GradientDrawable.RECTANGLE
-        d.setColor(Color.argb(170, Color.red(c), Color.green(c), Color.blue(c)))
+        d.setColor(Color.argb(240, Color.red(c), Color.green(c), Color.blue(c)))
         val r = dpToPx(14f)
         d.setCornerRadii(floatArrayOf(r, r, 0f, 0f, 0f, 0f, r, r))
         return d
@@ -138,10 +184,13 @@ class FloatingOverlayButton(
         val visual = root.findViewById<View>(R.id.overlayVisual)
         val fullRow = root.findViewById<View>(R.id.overlayFullRow)
         val dot = root.findViewById<View>(R.id.overlayDot)
-        val improveIcon = root.findViewById<ImageView>(R.id.overlayImproveIcon)
         val reRecordIcon = root.findViewById<ImageView>(R.id.overlayReRecordIcon)
         val checkButton = root.findViewById<ImageView>(R.id.overlayCheckButton)
-        val closeFull = root.findViewById<ImageView>(R.id.overlayCloseFull)
+        val edgeTop = root.findViewById<View>(R.id.overlayEdgeTop)
+        val edgeBottom = root.findViewById<View>(R.id.overlayEdgeBottom)
+        val edgeColor = if (isNight()) Color.argb(70, 255, 255, 255) else Color.argb(70, 0, 0, 0)
+        edgeTop?.setBackgroundColor(edgeColor)
+        edgeBottom?.setBackgroundColor(edgeColor)
 
         fullRow.visibility = View.GONE
         visual.background = ColorDrawable(surfaceColor())
@@ -158,40 +207,38 @@ class FloatingOverlayButton(
                 setFullRow(visual, root)
                 fullRow.visibility = View.VISIBLE
                 dot.visibility = View.VISIBLE
-                improveIcon.visibility = View.GONE
+                dot.setBackgroundResource(R.drawable.overlay_dot_recording)
                 reRecordIcon.visibility = View.GONE
                 checkButton.visibility = View.VISIBLE
-                closeFull.visibility = View.VISIBLE
-                setThemeIcons(improveIcon, checkButton, closeFull)
+                setThemeIcons(checkButton)
             }
             State.RECOGNIZING -> {
                 setFullRow(visual, root)
                 fullRow.visibility = View.VISIBLE
-                dot.visibility = View.GONE
-                improveIcon.visibility = View.GONE
+                dot.visibility = View.VISIBLE
+                dot.setBackgroundResource(R.drawable.overlay_dot_recognizing)
                 reRecordIcon.visibility = View.GONE
                 checkButton.visibility = View.GONE
-                closeFull.visibility = View.GONE
             }
             State.DONE -> {
                 setFullRow(visual, root)
                 fullRow.visibility = View.VISIBLE
                 dot.visibility = View.GONE
-                improveIcon.visibility = if (canImprove) View.VISIBLE else View.GONE
                 reRecordIcon.visibility = View.VISIBLE
                 checkButton.visibility = View.VISIBLE
-                closeFull.visibility = View.VISIBLE
-                setThemeIcons(improveIcon, reRecordIcon, checkButton, closeFull)
+                setThemeIcons(reRecordIcon, checkButton)
             }
             State.ERROR -> {
                 setFullRow(visual, root)
                 fullRow.visibility = View.VISIBLE
                 dot.visibility = View.GONE
-                improveIcon.visibility = View.GONE
                 reRecordIcon.visibility = View.GONE
-                checkButton.visibility = View.GONE
-                closeFull.visibility = View.GONE
+                checkButton.visibility = View.VISIBLE
+                setThemeIcons(checkButton)
             }
+        }
+        if (state != State.DONE) {
+            fullRow.layoutParams.height = baseRowHeight()
         }
     }
 
@@ -238,9 +285,28 @@ class FloatingOverlayButton(
         return x >= loc[0] && x < loc[0] + button.width && y >= loc[1] && y < loc[1] + button.height
     }
 
+    private fun baseRowHeight(): Int = dpToPx(AppPrefs.handleHeight(context).toFloat()).toInt()
+
+    private fun fitResultHeight() {
+        val root = view ?: return
+        val row = root.findViewById<View>(R.id.overlayFullRow)
+        val scroll = root.findViewById<ScrollView>(R.id.overlayTextScroll) ?: return
+        if (row == null || scroll.width <= 0) return
+        val tv = recStatusText()
+        tv.measure(
+            View.MeasureSpec.makeMeasureSpec(scroll.width, View.MeasureSpec.EXACTLY),
+            View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED)
+        )
+        val base = baseRowHeight()
+        val maxBelowAnchor = context.resources.displayMetrics.heightPixels - params.y
+        val max = minOf(base * 2, maxBelowAnchor)
+        row.layoutParams.height = tv.measuredHeight.coerceIn(base, max)
+        root.requestLayout()
+    }
+
     private fun applyHandleGeometry() {
         val root = view ?: return
-        val h = dpToPx(AppPrefs.handleHeight(context).toFloat()).toInt()
+        val h = baseRowHeight()
         root.findViewById<View>(R.id.overlayVisual)?.layoutParams?.let { it.height = h }
         root.findViewById<View>(R.id.overlayFullRow)?.layoutParams?.let { it.height = h }
         val screenH = context.resources.displayMetrics.heightPixels
@@ -259,44 +325,50 @@ class FloatingOverlayButton(
 
     private fun touchWidth(): Int = dpToPx(32f).toInt()
 
-    private fun setupSwipeGesture() {
-        val closeFull = view?.findViewById<ImageView>(R.id.overlayCloseFull)
-        val checkButton = view?.findViewById<ImageView>(R.id.overlayCheckButton)
-        val improveIcon = view?.findViewById<ImageView>(R.id.overlayImproveIcon)
-        val reRecordIcon = view?.findViewById<ImageView>(R.id.overlayReRecordIcon)
-        view?.setOnTouchListener(object : OnTouchListener {
-            override fun onTouch(v: View?, event: MotionEvent?): Boolean {
-                event ?: return false
-                if (state != State.IDLE) {
-                    if (event.action == MotionEvent.ACTION_UP) {
+    private val touchListener = OnTouchListener { _, event ->
+        if (event != null) handleTouch(event)
+        false
+    }
+
+    private fun handleTouch(event: MotionEvent) {
+        if (state != State.IDLE) {
+            when (event.action) {
+                MotionEvent.ACTION_DOWN -> swipeStartX = event.rawX
+                MotionEvent.ACTION_UP -> {
+                    if (event.rawX - swipeStartX > dpToPx(21f)) {
+                        collapse()
+                    } else {
                         when (state) {
-                            State.RECORDING -> {
-                                if (inButtonBounds(event, closeFull)) onCancel()
-                                else onTap()
-                            }
+                            State.RECORDING -> onTap()
                             State.DONE -> {
                                 when {
-                                    inButtonBounds(event, checkButton) -> onInsert()
-                                    inButtonBounds(event, improveIcon) -> onImprove()
-                                    inButtonBounds(event, reRecordIcon) -> onReRecord()
-                                    inButtonBounds(event, closeFull) -> onCancel()
+                                    inButtonBounds(event, checkButtonRef()) -> onInsert()
+                                    inButtonBounds(event, reRecordIconRef()) -> onReRecord()
                                 }
                             }
-                            State.ERROR -> onTap()
+                            State.ERROR -> onRetry()
                             else -> {}
                         }
                     }
-                    return true
                 }
-                when (event.action) {
-                    MotionEvent.ACTION_DOWN -> swipeStartX = event.rawX
-                    MotionEvent.ACTION_UP -> {
-                        val dx = swipeStartX - event.rawX
-                        if (dx > dpToPx(21f)) onTap()
-                    }
-                }
-                return true
             }
-        })
+            return
+        }
+        when (event.action) {
+            MotionEvent.ACTION_DOWN -> swipeStartX = event.rawX
+            MotionEvent.ACTION_UP -> {
+                val dx = swipeStartX - event.rawX
+                if (dx > dpToPx(21f)) onTap()
+            }
+        }
+    }
+
+    private fun checkButtonRef(): ImageView? = view?.findViewById(R.id.overlayCheckButton)
+
+    private fun reRecordIconRef(): ImageView? = view?.findViewById(R.id.overlayReRecordIcon)
+
+    private fun setupSwipeGesture() {
+        view?.setOnTouchListener(touchListener)
+        view?.findViewById<View>(R.id.overlayTextScroll)?.setOnTouchListener(touchListener)
     }
 }

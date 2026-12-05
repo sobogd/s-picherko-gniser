@@ -30,31 +30,24 @@
                 android:visibility="gone" />
 
             <ScrollView
+                android:id="@+id/overlayTextScroll"
                 android:layout_width="0dp"
                 android:layout_height="match_parent"
                 android:layout_weight="1"
-                android:layout_marginLeft="12dp"
+                android:layout_marginLeft="16dp"
+                android:fillViewport="true"
                 android:scrollbars="vertical">
 
                 <TextView
                     android:id="@+id/overlayRecStatus"
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
+                    android:layout_height="match_parent"
                     android:text="Записываю…"
-                    android:textSize="17sp"
+                    android:gravity="center_vertical"
+                    android:textSize="15sp"
                     android:lineSpacingExtra="4dp"
                     android:textColor="#FFFFFF" />
             </ScrollView>
-
-            <ImageView
-                android:id="@+id/overlayImproveIcon"
-                android:layout_width="44dp"
-                android:layout_height="44dp"
-                android:layout_marginLeft="8dp"
-                android:padding="10dp"
-                android:src="@drawable/ic_improve"
-                android:contentDescription="Улучшить текст"
-                android:visibility="gone" />
 
             <ImageView
                 android:id="@+id/overlayReRecordIcon"
@@ -75,17 +68,20 @@
                 android:src="@drawable/ic_check"
                 android:contentDescription="Завершить"
                 android:visibility="gone" />
-
-            <ImageView
-                android:id="@+id/overlayCloseFull"
-                android:layout_width="44dp"
-                android:layout_height="44dp"
-                android:layout_marginLeft="8dp"
-                android:padding="10dp"
-                android:src="@drawable/ic_close"
-                android:contentDescription="Отменить запись"
-                android:visibility="gone" />
         </LinearLayout>
 
+        <View
+            android:id="@+id/overlayEdgeTop"
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:layout_gravity="top"
+            android:background="#00000000" />
+
+        <View
+            android:id="@+id/overlayEdgeBottom"
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:layout_gravity="bottom"
+            android:background="#00000000" />
     </FrameLayout>
 </FrameLayout>

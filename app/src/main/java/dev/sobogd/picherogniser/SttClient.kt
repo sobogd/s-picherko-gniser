@@ -8,7 +8,9 @@ import java.net.URL
 class SttClient(
     private val baseUrl: String,
     private val token: String,
-    private val model: String = ""
+    private val model: String = "",
+    private val hotwords: String = "",
+    private val maxTokens: Int? = null
 ) {
 
     data class Result(val text: String, val language: String, val duration: Double)
@@ -30,7 +32,7 @@ class SttClient(
                     setRequestProperty("Authorization", "Bearer $token")
                     setRequestProperty("Content-Type", "multipart/form-data; boundary=$BOUNDARY")
                 }
-                val body = buildMultipart(wav, language, model.ifBlank { DEFAULT_MODEL })
+                val body = buildMultipart(wav, language, model.ifBlank { DEFAULT_MODEL }, hotwords.trim(), maxTokens)
                 conn.outputStream.use { it.write(body) }
                 val code = conn.responseCode
                 val respText = try {
@@ -82,7 +84,7 @@ class SttClient(
         }
     }
 
-    private fun buildMultipart(wav: ByteArray, language: String, model: String): ByteArray {
+    private fun buildMultipart(wav: ByteArray, language: String, model: String, prompt: String, maxTokens: Int?): ByteArray {
         val crlf = "\r\n".toByteArray()
         val out = ByteArrayOutputStream()
         out.write("--$BOUNDARY\r\n".toByteArray())
@@ -96,11 +98,25 @@ class SttClient(
         out.write(crlf)
         out.write(language.trim().toByteArray())
         out.write(crlf)
+        if (prompt.isNotBlank()) {
+            out.write("--$BOUNDARY\r\n".toByteArray())
+            out.write("Content-Disposition: form-data; name=\"prompt\"\r\n".toByteArray())
+            out.write(crlf)
+            out.write(prompt.toByteArray())
+            out.write(crlf)
+        }
         if (model.isNotBlank()) {
             out.write("--$BOUNDARY\r\n".toByteArray())
             out.write("Content-Disposition: form-data; name=\"model\"\r\n".toByteArray())
             out.write(crlf)
             out.write(model.trim().toByteArray())
+            out.write(crlf)
+        }
+        if (maxTokens != null) {
+            out.write("--$BOUNDARY\r\n".toByteArray())
+            out.write("Content-Disposition: form-data; name=\"max_tokens\"\r\n".toByteArray())
+            out.write(crlf)
+            out.write(maxTokens.toString().toByteArray())
             out.write(crlf)
         }
         out.write("--$BOUNDARY--\r\n".toByteArray())
@@ -109,6 +125,6 @@ class SttClient(
 
     companion object {
         private const val BOUNDARY = "----Voice6001Boundary"
-        private const val DEFAULT_MODEL = "Qwen3-ASR-1.7B-4bit"
+        private const val DEFAULT_MODEL = "Qwen3-ASR-1.7B-bf16"
     }
 }

@@ -21,10 +21,15 @@ class SettingsActivity : Activity() {
     private lateinit var tokenField: EditText
     private lateinit var modelField: EditText
     private lateinit var languageField: EditText
+    private lateinit var sttHotwordsField: EditText
+    private lateinit var sttMaxTokensField: EditText
     private lateinit var llmAddressField: EditText
     private lateinit var llmPortField: EditText
     private lateinit var llmTokenField: EditText
     private lateinit var llmModelField: EditText
+    private lateinit var llmTemperatureField: EditText
+    private lateinit var llmTopPField: EditText
+    private lateinit var llmMaxTokensField: EditText
     private lateinit var llmPromptField: EditText
     private lateinit var handleHeightSeek: SeekBar
     private lateinit var handleHeightValue: TextView
@@ -46,10 +51,15 @@ class SettingsActivity : Activity() {
         tokenField = findViewById(R.id.tokenField)
         modelField = findViewById(R.id.modelField)
         languageField = findViewById(R.id.languageField)
+        sttHotwordsField = findViewById(R.id.sttHotwordsField)
+        sttMaxTokensField = findViewById(R.id.sttMaxTokensField)
         llmAddressField = findViewById(R.id.llmAddressField)
         llmPortField = findViewById(R.id.llmPortField)
         llmTokenField = findViewById(R.id.llmTokenField)
         llmModelField = findViewById(R.id.llmModelField)
+        llmTemperatureField = findViewById(R.id.llmTemperatureField)
+        llmTopPField = findViewById(R.id.llmTopPField)
+        llmMaxTokensField = findViewById(R.id.llmMaxTokensField)
         llmPromptField = findViewById(R.id.llmPromptField)
         savedLabel = findViewById(R.id.savedLabel)
 
@@ -58,10 +68,18 @@ class SettingsActivity : Activity() {
         tokenField.setText(AppPrefs.token(this))
         modelField.setText(AppPrefs.model(this))
         languageField.setText(AppPrefs.language(this))
+        sttHotwordsField.setText(AppPrefs.sttHotwords(this))
+        val savedSttMaxTokens = AppPrefs.sttMaxTokens(this)
+        sttMaxTokensField.setText(if (savedSttMaxTokens != null) savedSttMaxTokens.toString() else "")
         llmAddressField.setText(AppPrefs.llmHost(this))
         llmPortField.setText(if (AppPrefs.llmPort(this) > 0) AppPrefs.llmPort(this).toString() else "")
         llmTokenField.setText(AppPrefs.llmToken(this))
         llmModelField.setText(AppPrefs.llmModel(this))
+        llmTemperatureField.setText(AppPrefs.llmTemperature(this).toString())
+        val savedTopP = AppPrefs.llmTopP(this)
+        llmTopPField.setText(if (savedTopP != null) savedTopP.toString() else "")
+        val savedMaxTokens = AppPrefs.llmMaxTokens(this)
+        llmMaxTokensField.setText(if (savedMaxTokens != null) savedMaxTokens.toString() else "")
         llmPromptField.setText(AppPrefs.llmPrompt(this))
         handleHeightSeek = findViewById(R.id.handleHeightSeek)
         handleHeightValue = findViewById(R.id.handleHeightValue)
@@ -147,6 +165,17 @@ class SettingsActivity : Activity() {
         AppPrefs.setToken(this, tokenField.text.toString())
         AppPrefs.setModel(this, modelField.text.toString())
         AppPrefs.setLanguage(this, languageField.text.toString())
+        AppPrefs.setSttHotwords(this, sttHotwordsField.text.toString())
+
+        val sttMaxText = sttMaxTokensField.text.toString().trim()
+        if (sttMaxText.isNotEmpty()) {
+            val n = sttMaxText.toIntOrNull()
+            if (n == null || n <= 0) {
+                showError("Неверное число токенов распознавания (целое > 0)")
+                return
+            }
+        }
+        AppPrefs.setSttMaxTokens(this, sttMaxText)
 
         var llmHost = llmAddressField.text.toString().trim()
         if (llmHost.contains("://")) llmHost = llmHost.substringAfter("://")
@@ -177,6 +206,38 @@ class SettingsActivity : Activity() {
         AppPrefs.setLlmPort(this, llmPort)
         AppPrefs.setLlmToken(this, llmTokenField.text.toString())
         AppPrefs.setLlmModel(this, llmModelField.text.toString())
+
+        val temperatureText = llmTemperatureField.text.toString().trim()
+        if (temperatureText.isNotEmpty()) {
+            val t = temperatureText.toDoubleOrNull()
+            if (t == null || t !in 0.0..2.0) {
+                showError("Неверная температура (0–2)")
+                return
+            }
+        }
+
+        val topPText = llmTopPField.text.toString().trim()
+        if (topPText.isNotEmpty()) {
+            val p = topPText.toDoubleOrNull()
+            if (p == null || p !in 0.0..1.0) {
+                showError("Неверный top_p (0–1)")
+                return
+            }
+        }
+
+        val maxTokensText = llmMaxTokensField.text.toString().trim()
+        if (maxTokensText.isNotEmpty()) {
+            val n = maxTokensText.toIntOrNull()
+            if (n == null || n <= 0) {
+                showError("Неверное число токенов (целое > 0)")
+                return
+            }
+        }
+
+        AppPrefs.setLlmTemperature(this, temperatureText)
+        AppPrefs.setLlmTopP(this, topPText)
+        AppPrefs.setLlmMaxTokens(this, maxTokensText)
+
         AppPrefs.setLlmPrompt(this, llmPromptField.text.toString())
 
         AppPrefs.setHandleHeight(this, handleHeightSeek.progress + AppPrefs.MIN_HANDLE_HEIGHT)

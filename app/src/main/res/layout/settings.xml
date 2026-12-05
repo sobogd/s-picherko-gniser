@@ -125,6 +125,46 @@
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:text="@string/stt_hotwords_label"
+            android:textSize="14sp"
+            android:textColor="?android:attr/textColorPrimary" />
+
+        <EditText
+            android:id="@+id/sttHotwordsField"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:hint="Vvod, macmini, oMLX"
+            android:inputType="textMultiLine"
+            android:minLines="4"
+            android:gravity="top|start"
+            android:textColor="?android:attr/textColorPrimary"
+            android:background="?android:attr/colorBackground"
+            android:padding="12dp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:text="@string/stt_max_tokens_label"
+            android:textSize="14sp"
+            android:textColor="?android:attr/textColorPrimary" />
+
+        <EditText
+            android:id="@+id/sttMaxTokensField"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:inputType="number"
+            android:hint="пусто — не отправлять"
+            android:textColor="?android:attr/textColorPrimary"
+            android:background="?android:attr/colorBackground"
+            android:padding="12dp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
             android:layout_marginTop="28dp"
             android:text="@string/llm_section"
             android:textSize="18sp"
@@ -202,6 +242,63 @@
             android:layout_marginTop="6dp"
             android:inputType="text"
             android:hint="по умолчанию — сервер"
+            android:textColor="?android:attr/textColorPrimary"
+            android:background="?android:attr/colorBackground"
+            android:padding="12dp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:text="@string/llm_temperature_label"
+            android:textSize="14sp"
+            android:textColor="?android:attr/textColorPrimary" />
+
+        <EditText
+            android:id="@+id/llmTemperatureField"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:inputType="numberDecimal"
+            android:hint="0.2"
+            android:textColor="?android:attr/textColorPrimary"
+            android:background="?android:attr/colorBackground"
+            android:padding="12dp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:text="@string/llm_top_p_label"
+            android:textSize="14sp"
+            android:textColor="?android:attr/textColorPrimary" />
+
+        <EditText
+            android:id="@+id/llmTopPField"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:inputType="numberDecimal"
+            android:hint="пусто — не отправлять"
+            android:textColor="?android:attr/textColorPrimary"
+            android:background="?android:attr/colorBackground"
+            android:padding="12dp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:text="@string/llm_max_tokens_label"
+            android:textSize="14sp"
+            android:textColor="?android:attr/textColorPrimary" />
+
+        <EditText
+            android:id="@+id/llmMaxTokensField"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:inputType="number"
+            android:hint="пусто — не отправлять"
             android:textColor="?android:attr/textColorPrimary"
             android:background="?android:attr/colorBackground"
             android:padding="12dp" />
