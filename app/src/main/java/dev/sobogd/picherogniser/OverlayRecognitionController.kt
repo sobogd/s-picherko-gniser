@@ -34,7 +34,7 @@ class OverlayRecognitionController(
         onInsert = { onInsert() },
         onReRecord = { onReRecord() },
         onRetry = { onRetryStt() },
-        onSwipeBack = { onSwipeBack() }
+        onClose = { onClose() }
     )
 
     fun show() {
@@ -113,7 +113,7 @@ class OverlayRecognitionController(
         }
     }
 
-    private fun onSwipeBack() {
+    private fun onClose() {
         if (recording) {
             recording = false
             Thread {

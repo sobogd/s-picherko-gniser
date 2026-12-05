@@ -26,7 +26,7 @@ class FloatingOverlayButton(
     private val onInsert: () -> Unit = {},
     private val onReRecord: () -> Unit = {},
     private val onRetry: () -> Unit = {},
-    private val onSwipeBack: () -> Unit = {}
+    private val onClose: () -> Unit = {}
 ) {
     private val windowManager = context.getSystemService(Context.WINDOW_SERVICE) as WindowManager
     private val params = WindowManager.LayoutParams()
@@ -118,15 +118,6 @@ class FloatingOverlayButton(
         }
     }
 
-    fun collapse() {
-        val visual = view?.findViewById<View>(R.id.overlayVisual)
-        if (visual == null) {
-            onSwipeBack()
-            return
-        }
-        animateClip(from = 0f, to = handleLeft()) { onSwipeBack() }
-    }
-
     private fun handleLeft(): Float = (touchWidth() - collapsedWidth()).toFloat()
 
     private fun animateClip(from: Float, to: Float, onEnd: () -> Unit) {
@@ -186,6 +177,7 @@ class FloatingOverlayButton(
         val dot = root.findViewById<View>(R.id.overlayDot)
         val reRecordIcon = root.findViewById<ImageView>(R.id.overlayReRecordIcon)
         val checkButton = root.findViewById<ImageView>(R.id.overlayCheckButton)
+        val closeButton = root.findViewById<ImageView>(R.id.overlayCloseButton)
         val edgeTop = root.findViewById<View>(R.id.overlayEdgeTop)
         val edgeBottom = root.findViewById<View>(R.id.overlayEdgeBottom)
         val edgeColor = if (isNight()) Color.argb(70, 255, 255, 255) else Color.argb(70, 0, 0, 0)
@@ -237,6 +229,8 @@ class FloatingOverlayButton(
                 setThemeIcons(checkButton)
             }
         }
+        closeButton.visibility = if (state == State.IDLE) View.GONE else View.VISIBLE
+        setThemeIcons(closeButton)
         if (state != State.DONE) {
             fullRow.layoutParams.height = baseRowHeight()
         }
@@ -332,23 +326,19 @@ class FloatingOverlayButton(
 
     private fun handleTouch(event: MotionEvent) {
         if (state != State.IDLE) {
-            when (event.action) {
-                MotionEvent.ACTION_DOWN -> swipeStartX = event.rawX
-                MotionEvent.ACTION_UP -> {
-                    if (event.rawX - swipeStartX > dpToPx(21f)) {
-                        collapse()
-                    } else {
-                        when (state) {
-                            State.RECORDING -> onTap()
-                            State.DONE -> {
-                                when {
-                                    inButtonBounds(event, checkButtonRef()) -> onInsert()
-                                    inButtonBounds(event, reRecordIconRef()) -> onReRecord()
-                                }
+            if (event.action == MotionEvent.ACTION_UP) {
+                when {
+                    inButtonBounds(event, closeButtonRef()) -> onClose()
+                    else -> when (state) {
+                        State.RECORDING -> onTap()
+                        State.DONE -> {
+                            when {
+                                inButtonBounds(event, checkButtonRef()) -> onInsert()
+                                inButtonBounds(event, reRecordIconRef()) -> onReRecord()
                             }
-                            State.ERROR -> onRetry()
-                            else -> {}
                         }
+                        State.ERROR -> onRetry()
+                        else -> {}
                     }
                 }
             }
@@ -366,6 +356,8 @@ class FloatingOverlayButton(
     private fun checkButtonRef(): ImageView? = view?.findViewById(R.id.overlayCheckButton)
 
     private fun reRecordIconRef(): ImageView? = view?.findViewById(R.id.overlayReRecordIcon)
+
+    private fun closeButtonRef(): ImageView? = view?.findViewById(R.id.overlayCloseButton)
 
     private fun setupSwipeGesture() {
         view?.setOnTouchListener(touchListener)

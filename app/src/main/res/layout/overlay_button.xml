@@ -68,6 +68,16 @@
                 android:src="@drawable/ic_check"
                 android:contentDescription="Завершить"
                 android:visibility="gone" />
+
+            <ImageView
+                android:id="@+id/overlayCloseButton"
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:layout_marginLeft="8dp"
+                android:padding="10dp"
+                android:src="@drawable/ic_close"
+                android:contentDescription="Закрыть"
+                android:visibility="gone" />
         </LinearLayout>
 
         <View
