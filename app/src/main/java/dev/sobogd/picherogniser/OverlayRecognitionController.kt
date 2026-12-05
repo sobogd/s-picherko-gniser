@@ -34,7 +34,8 @@ class OverlayRecognitionController(
         onInsert = { onInsert() },
         onReRecord = { onReRecord() },
         onRetry = { onRetryStt() },
-        onClose = { onClose() }
+        onClose = { onClose() },
+        onWordReplace = { start, end, replacement -> replaceWord(start, end, replacement) }
     )
 
     fun show() {
@@ -188,6 +189,19 @@ class OverlayRecognitionController(
         pendingWav = null
         onStatus(if (inserted) "Вставлено" else "Не удалось вставить — проверьте доступность")
         button.setIdle()
+    }
+
+    private fun replaceWord(start: Int, end: Int, replacement: String) {
+        if (start < 0 || start > end || end > lastText.length) return
+        val text = lastText.substring(0, start) + replacement + lastText.substring(end)
+        if (text.isBlank()) {
+            resetToIdle()
+            onStatus("Слово удалено")
+            return
+        }
+        lastText = text
+        button.setDone(text)
+        onStatus("Готово")
     }
 
     private fun scheduleSttRetry(error: String) {
